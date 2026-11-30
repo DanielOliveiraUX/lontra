@@ -2,7 +2,7 @@
 import home from "./templates/home.html";
 import portfolio from "./templates/portfolio.html";
 
-export const VERSAO_ASSETS = "21";
+export const VERSAO_ASSETS = "22";
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const VIDEO = /\.(mp4|webm|mov|m4v)(\?|$)/i;
@@ -49,7 +49,7 @@ function artigo(p, i, fixos) {
   return `  <div class="pop" id="popup-${esc(p.id)}" role="dialog" aria-modal="true" aria-labelledby="t-${esc(p.id)}" hidden>
     <div class="pop__bg"></div>
     <button type="button" class="pop__close" aria-label="Voltar ao site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M21 3L3 21"/></svg></button>
-    <div class="pop__scroll"><article class="pop__body">
+    <div class="pop__scroll" data-lenis-prevent><article class="pop__body">
       ${p.categoria ? `<span class="pop__tag"${ed(`projetos.${i}.categoria`)}>${esc(p.categoria)}</span>` : ""}
       <h2 class="pop__title" id="t-${esc(p.id)}"${ed(base + ".titulo")}>${esc(a.titulo || p.titulo)}</h2>
       ${a.subtitulo ? `<p class="pop__sub"${ed(base + ".subtitulo")}>${esc(a.subtitulo)}</p>` : ""}

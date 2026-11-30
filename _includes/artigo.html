@@ -2,7 +2,7 @@
   <div class="pop" id="popup-{{ p.slug }}" role="dialog" aria-modal="true" aria-labelledby="t-{{ p.slug }}" hidden>
     <div class="pop__bg"></div>
     <button type="button" class="pop__close" aria-label="Voltar ao site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M21 3L3 21"/></svg></button>
-    <div class="pop__scroll"><article class="pop__body">
+    <div class="pop__scroll" data-lenis-prevent><article class="pop__body">
       {% if p.categoria %}<span class="pop__tag">{{ p.categoria }}</span>{% endif %}
       <h2 class="pop__title" id="t-{{ p.slug }}">{{ a.titulo | default: p.titulo }}</h2>
       {% if a.subtitulo %}<p class="pop__sub">{{ a.subtitulo }}</p>{% endif %}

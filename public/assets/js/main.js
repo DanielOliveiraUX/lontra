@@ -1,9 +1,18 @@
-/* Lake — animações (sem dependências) */
+/* Lake — animações (rolagem suave: Lenis, em lenis.min.js) */
 (function () {
   "use strict";
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
   var vh = window.innerHeight;
+
+  /* Rolagem "amanteigada": inércia na roda do mouse e no trackpad.
+     No toque (celular) a rolagem continua a nativa do aparelho.
+     Desligada para quem pede menos movimento. */
+  var lenis = null;
+  if (!reduce && window.Lenis) {
+    lenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 1, allowNestedScroll: true, autoRaf: true });
+    window.lenis = lenis;
+  }
 
   /* Entradas por tempo, disparadas quando o elemento aparece na tela */
   var fx = document.querySelectorAll(".fx");
@@ -35,6 +44,11 @@
     return { a: a, sec: document.getElementById(a.getAttribute("data-target")) };
   });
 
+  /* Botão do Portfolio: só aparece depois que a seção "Sobre" passou */
+  var btnPort = document.querySelector(".btn-portfolio");
+  var sobre = document.getElementById("sobre");
+  if (!btnPort || !sobre) btnPort = null;
+
   // progresso do elemento na tela: 0 quando entra por baixo, 1 quando sai por cima
   function progress(top, h) { return clamp((vh - top) / (vh + h), 0, 1); }
 
@@ -60,6 +74,7 @@
         f.el.style.opacity = clamp(1 - 2 * (pr - 0.5), 0, 1).toFixed(3);
       });
     }
+    if (btnPort) btnPort.classList.toggle("is-hidden", sobre.getBoundingClientRect().bottom > vh / 2);
     var mid = vh / 2, active = null;
     dots.forEach(function (d) {
       var r = d.sec.getBoundingClientRect();
@@ -89,13 +104,14 @@
   }
 
   /* Artigos em sobreposição: "leia mais" abre, X / Esc / clique no fundo fecha */
-  var openPop = null, lastFocus = null;
+  var openPop = null, lastFocus = null, popLenis = null;
   function closePop() {
     if (!openPop) return;
     var p = openPop; openPop = null;
     p.classList.remove("is-open");
+    if (popLenis) { popLenis.destroy(); popLenis = null; }
     p.querySelectorAll("video").forEach(function (v) { v.pause(); });
-    setTimeout(function () { p.hidden = true; document.documentElement.classList.remove("has-pop"); }, reduce ? 0 : 400);
+    setTimeout(function () { p.hidden = true; document.documentElement.classList.remove("has-pop"); if (lenis) lenis.start(); }, reduce ? 0 : 400);
     if (lastFocus) lastFocus.focus();
   }
   function showPop(id) {
@@ -106,6 +122,12 @@
     p.hidden = false;
     p.querySelector(".pop__scroll").scrollTop = 0;
     document.documentElement.classList.add("has-pop");
+    if (lenis) {
+      lenis.stop();
+      // o artigo aberto ganha a mesma rolagem suave da página
+      var box = p.querySelector(".pop__scroll");
+      popLenis = new window.Lenis({ wrapper: box, content: box.firstElementChild, eventsTarget: box, lerp: 0.085, autoRaf: true });
+    }
     p.querySelectorAll("video[autoplay]").forEach(function (v) { var r = v.play(); if (r && r.catch) r.catch(function () {}); });
     requestAnimationFrame(function () { requestAnimationFrame(function () { p.classList.add("is-open"); }); });
     p.querySelector(".pop__close").focus({ preventScroll: true });
@@ -126,7 +148,8 @@
       var t = document.querySelector(a.getAttribute("href"));
       if (!t) return;
       e.preventDefault();
-      window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY, behavior: reduce ? "auto" : "smooth" });
+      if (lenis) lenis.scrollTo(t, { duration: 1.4 });
+      else window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY, behavior: reduce ? "auto" : "smooth" });
     });
   });
 })();
