@@ -2,18 +2,22 @@
 import home from "./templates/home.html";
 import portfolio from "./templates/portfolio.html";
 
-export const VERSAO_ASSETS = "30";
+export const VERSAO_ASSETS = "31";
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const VIDEO = /\.(mp4|webm|mov|m4v)(\?|$)/i;
 const ehVideo = (u) => VIDEO.test(String(u || ""));
 const SVG_DOT = '<svg viewBox="0 0 48 48"><circle class="o" cx="24" cy="24" r="22"/><circle class="m" cx="24" cy="24" r="10"/><circle class="i" cx="24" cy="24" r="10"/></svg>';
 
+const SVG_PLAY = '<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M99.833 29c39.059 0 70.834 31.775 70.834 70.833 0 39.059-31.775 70.834-70.834 70.834C60.775 170.667 29 138.892 29 99.833 29 60.775 60.775 29 99.833 29Zm0 8.333c-34.466 0-62.5 28.034-62.5 62.5 0 34.467 28.034 62.5 62.5 62.5 34.467 0 62.5-28.033 62.5-62.5 0-34.466-28.033-62.5-62.5-62.5ZM85.367 71.162a4.13 4.13 0 0 1 4.275.208l37.5 24.992A4.146 4.146 0 0 1 129 99.828a4.157 4.157 0 0 1-1.858 3.467l-37.5 25.008c-.692.459-1.5.7-2.309.7-.675 0-1.35-.166-1.966-.5a4.168 4.168 0 0 1-2.2-3.666v-50c0-1.542.85-2.95 2.2-3.675Z" fill-rule="evenodd"/></svg>';
+
 function media(u, { capa, auto, cls = "", alt = "" } = {}) {
   if (!u) return "";
   if (ehVideo(u)) {
-    const a = auto ? "autoplay muted loop playsinline" : 'controls playsinline preload="none"';
-    return `<video class="${cls}" ${a}${capa ? ` poster="${esc(capa)}"` : ""}><source src="${esc(u)}"></video>`;
+    const a = auto ? "autoplay muted loop playsinline" : 'playsinline preload="none" data-play';
+    const v = `<video class="${cls}" ${a}${capa ? ` poster="${esc(capa)}"` : ""}><source src="${esc(u)}"></video>`;
+    // vídeo com som: botão de play grande no centro (os controles aparecem depois que começa a tocar)
+    return auto ? v : v + `<button type="button" class="vplay" aria-label="Assistir ao vídeo">${SVG_PLAY}</button>`;
   }
   return `<img class="${cls}" src="${esc(u)}" alt="${esc(alt)}" loading="lazy">`;
 }

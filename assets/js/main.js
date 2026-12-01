@@ -194,6 +194,19 @@
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePop(); });
 
+  /* Vídeos com som nos artigos: o botão do centro dá o play e some; volta quando o vídeo pausa ou termina */
+  document.querySelectorAll(".vplay").forEach(function (b) {
+    var v = b.previousElementSibling, caixa = b.parentNode;
+    if (!v || v.tagName !== "VIDEO") return;
+    function tocar() { v.controls = true; var r = v.play(); if (r && r.catch) r.catch(function () {}); }
+    b.addEventListener("click", tocar);
+    // antes do primeiro play o vídeo ainda não tem controles: clicar em qualquer ponto dele também toca
+    v.addEventListener("click", function () { if (!v.controls) tocar(); });
+    v.addEventListener("play", function () { caixa.classList.add("is-tocando"); });
+    v.addEventListener("pause", function () { if (!v.seeking) caixa.classList.remove("is-tocando"); });
+    v.addEventListener("ended", function () { caixa.classList.remove("is-tocando"); });
+  });
+
   /* Rolagem suave para as âncoras */
   document.querySelectorAll('a[href^="#"]').forEach(function (a) {
     a.addEventListener("click", function (e) {
