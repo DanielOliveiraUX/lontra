@@ -2,7 +2,7 @@
 import home from "./templates/home.html";
 import portfolio from "./templates/portfolio.html";
 
-export const VERSAO_ASSETS = "34";
+export const VERSAO_ASSETS = "35";
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const VIDEO = /\.(mp4|webm|mov|m4v)(\?|$)/i;
@@ -26,18 +26,29 @@ function media(u, { capa, auto, cls = "", alt = "" } = {}) {
 const ed = (path, rich) => (path ? ` data-edit="${path}"${rich ? " data-rich" : ""}` : "");
 const br = (s) => esc(s).replace(/\n/g, "<br>");
 
-function artigo(p, i, fixos) {
-  const a = p.artigo || {};
-  const base = `projetos.${i}.artigo`;
-  const blocos = (a.blocos || []).map((b, j) => {
+// blocos de um artigo (projetos da Home e trabalhos do Portfolio usam os mesmos)
+function blocosHtml(lista, base, fixos, alt) {
+  return (lista || []).map((b, j) => {
     const bp = `${base}.blocos.${j}`;
     const txt = `<div class="b-dupla__t"${ed(bp + ".texto", true)}>${b.texto || ""}</div>`;
     switch (b.tipo) {
       case "texto": return `      <div class="b b-texto"${ed(bp + ".texto", true)}>${b.texto || ""}</div>`;
-      case "midia": return `      <div class="b b-midia">${media(b.midia, { capa: b.capa, auto: b.automatico, alt: a.titulo })}</div>`;
+      case "midia": return `      <div class="b b-midia">${media(b.midia, { capa: b.capa, auto: b.automatico, alt })}</div>`;
       case "texto-midia": return `      <div class="b b-dupla f-${esc(b.formato || "foto")} lado-${esc(b.lado || "esquerda")}">
-        <div class="b-dupla__m">${media(b.midia, { capa: b.capa, auto: b.automatico, alt: a.titulo })}</div>
+        <div class="b-dupla__m">${media(b.midia, { capa: b.capa, auto: b.automatico, alt })}</div>
         ${txt}
+      </div>`;
+      case "midia-citacao": return `      <div class="b b-cita lado-${esc(b.lado || "esquerda")}">
+        <div class="b-cita__m">${media(b.midia, { capa: b.capa, auto: b.automatico, alt })}</div>
+        <div class="b-cita__t"${ed(bp + ".texto", true)}>${b.texto || ""}</div>
+      </div>`;
+      case "texto-duas-midias": return `      <div class="b b-pilha lado-${esc(b.lado || "esquerda")}">
+        <div class="b-pilha__t"${ed(bp + ".texto", true)}>${b.texto || ""}</div>
+        <div class="b-pilha__m"><div>${media(b.midia1, { capa: b.capa1, auto: b.automatico })}</div><div>${media(b.midia2, { capa: b.capa2, auto: b.automatico })}</div></div>
+      </div>`;
+      case "duas-horizontais": return `      <div class="b b-duash">
+        <div>${media(b.midia1, { capa: b.capa1, auto: b.automatico })}</div>
+        <div>${media(b.midia2, { capa: b.capa2, auto: b.automatico })}</div>
       </div>`;
       case "duas-verticais": return `      <div class="b b-duas">
         <div>${media(b.midia1, { capa: b.capa1, auto: b.automatico })}</div>
@@ -50,16 +61,36 @@ function artigo(p, i, fixos) {
       default: return "";
     }
   }).join("\n");
-  return `  <div class="pop" id="popup-${esc(p.id)}" role="dialog" aria-modal="true" aria-labelledby="t-${esc(p.id)}" hidden>
+}
+
+function caixaArtigo(id, cabecalho, blocos) {
+  return `  <div class="pop" id="popup-${esc(id)}" role="dialog" aria-modal="true" aria-labelledby="t-${esc(id)}" hidden>
     <div class="pop__bg"></div>
     <button type="button" class="pop__close" aria-label="Voltar ao site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M21 3L3 21"/></svg></button>
     <div class="pop__scroll" data-lenis-prevent><article class="pop__body">
-      ${p.categoria ? `<span class="pop__tag"${ed(`projetos.${i}.categoria`)}>${esc(p.categoria)}</span>` : ""}
-      <h2 class="pop__title" id="t-${esc(p.id)}"${ed(base + ".titulo")}>${esc(a.titulo || p.titulo)}</h2>
-      ${a.subtitulo ? `<p class="pop__sub"${ed(base + ".subtitulo")}>${esc(a.subtitulo)}</p>` : ""}
+${cabecalho}
 ${blocos}
     </article></div>
   </div>`;
+}
+
+function artigo(p, i, fixos) {
+  const a = p.artigo || {};
+  const base = `projetos.${i}.artigo`;
+  const cab = `      ${p.categoria ? `<span class="pop__tag"${ed(`projetos.${i}.categoria`)}>${esc(p.categoria)}</span>` : ""}
+      <h2 class="pop__title" id="t-${esc(p.id)}"${ed(base + ".titulo")}>${esc(a.titulo || p.titulo)}</h2>
+      ${a.subtitulo ? `<p class="pop__sub"${ed(base + ".subtitulo")}>${esc(a.subtitulo)}</p>` : ""}`;
+  return caixaArtigo(p.id, cab, blocosHtml(a.blocos, base, fixos, a.titulo));
+}
+
+// artigo de um trabalho do Portfolio: hashtags no alto, cliente pequeno e o projeto como título (como no Wix)
+function artigoTrabalho(t, i, fixos) {
+  const base = `trabalhos.${i}`;
+  const tags = (t.hashtags || []).map((h, k) => `<span class="pop__tag"${ed(`${base}.hashtags.${k}`)}>${esc(h)}</span>`).join(" ");
+  const cab = `      ${tags ? `<div class="pop__tags">${tags}</div>` : ""}
+      ${t.projeto ? `<p class="pop__cliente"${ed(base + ".cliente")}>${esc(t.cliente)}</p>` : ""}
+      <h2 class="pop__title pop__title--trab" id="t-${esc(t.id)}"${ed(base + (t.projeto ? ".projeto" : ".cliente"))}>${esc(t.projeto || t.cliente)}</h2>`;
+  return caixaArtigo(t.id, cab, blocosHtml(t.artigo?.blocos, `${base}.artigo`, fixos, t.cliente));
 }
 
 function preencher(tpl, c, extra) {
@@ -91,6 +122,8 @@ export function renderHome(c, { head = "", editor = "" } = {}) {
   return preencher(home, c, { PROJETOS, DOTS, ARTIGOS, HEAD: head, EDITOR: editor });
 }
 
+const temArtigo = (t) => (t.artigo?.blocos || []).length > 0;
+
 export function renderPortfolio(c, { head = "", editor = "" } = {}) {
   const ts = visiveis(c.trabalhos);
   const TRABALHOS = ts.map(([t, i]) => {
@@ -101,13 +134,14 @@ export function renderPortfolio(c, { head = "", editor = "" } = {}) {
       `<span class="work__tag fx fx-fade" data-delay="${300 + k * 150}"><span${ed(`trabalhos.${i}.hashtags.${k}`)}>${esc(h)}</span></span>`).join("");
     return `    <section class="sec work${t.fonte === "arredondada" ? " work--round" : ""}" id="${esc(t.id)}">
       <div class="grid">
-        <div class="work__media fx fx-fade">${v}</div>
+        <div class="work__media fx fx-fade"${temArtigo(t) ? ` data-popup="${esc(t.id)}" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Ver o case ${esc(t.cliente)}"` : ""}>${v}</div>
         <h2 class="work__title fx fx-clip"><span${ed(`trabalhos.${i}.cliente`)}>${esc(t.cliente)}</span></h2>
         ${t.projeto ? `<p class="work__sub fx fx-clip" data-delay="150"><span${ed(`trabalhos.${i}.projeto`)}>${esc(t.projeto)}</span></p>` : ""}
         <div class="work__tags">${tags}</div>
       </div>
     </section>`;
   }).join("\n");
+  const ARTIGOS = ts.filter(([t]) => temArtigo(t)).map(([t, i]) => artigoTrabalho(t, i, c.fixos || {})).join("\n");
   const MENU = ts.map(([t]) => `    <a href="#${esc(t.id)}" data-target="${esc(t.id)}"><span>${esc(t.menu || t.cliente)}</span><i></i></a>\n`).join("");
-  return preencher(portfolio, c, { TRABALHOS, MENU, HEAD: head, EDITOR: editor });
+  return preencher(portfolio, c, { TRABALHOS, MENU, ARTIGOS, HEAD: head, EDITOR: editor });
 }

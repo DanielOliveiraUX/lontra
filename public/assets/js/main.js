@@ -186,6 +186,10 @@
   }
   document.querySelectorAll("[data-popup]").forEach(function (b) {
     b.addEventListener("click", function () { showPop(b.getAttribute("data-popup")); });
+    // vídeo do Portfolio que abre o case: também abre com Enter/Espaço
+    if (b.getAttribute("role") === "button") b.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showPop(b.getAttribute("data-popup")); }
+    });
   });
   document.querySelectorAll(".pop").forEach(function (p) {
     p.querySelector(".pop__close").addEventListener("click", closePop);

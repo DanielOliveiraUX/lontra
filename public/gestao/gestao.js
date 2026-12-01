@@ -426,6 +426,9 @@
     texto: '<svg viewBox="0 0 120 54"><g fill="#9bb9b5"><rect x="6" y="8" width="108" height="5" rx="2"/><rect x="6" y="19" width="100" height="5" rx="2"/><rect x="6" y="30" width="108" height="5" rx="2"/><rect x="6" y="41" width="70" height="5" rx="2"/></g></svg>',
     midia: '<svg viewBox="0 0 120 54"><rect x="6" y="4" width="108" height="46" rx="4" fill="#9bb9b5"/><path d="M54 18l16 9-16 9z" fill="#fff"/></svg>',
     "texto-midia": '<svg viewBox="0 0 120 54"><rect x="6" y="4" width="52" height="46" rx="4" fill="#9bb9b5"/><g fill="#c9dbd8"><rect x="66" y="8" width="48" height="5" rx="2"/><rect x="66" y="19" width="44" height="5" rx="2"/><rect x="66" y="30" width="48" height="5" rx="2"/><rect x="66" y="41" width="30" height="5" rx="2"/></g></svg>',
+    "midia-citacao": '<svg viewBox="0 0 120 54"><rect x="6" y="4" width="78" height="46" rx="4" fill="#9bb9b5"/><path d="M38 18l14 9-14 9z" fill="#fff"/><g fill="#c9dbd8"><rect x="90" y="8" width="24" height="5" rx="2"/><rect x="90" y="18" width="20" height="5" rx="2"/><rect x="90" y="28" width="24" height="5" rx="2"/></g></svg>',
+    "texto-duas-midias": '<svg viewBox="0 0 120 54"><g fill="#c9dbd8"><rect x="6" y="6" width="48" height="5" rx="2"/><rect x="6" y="16" width="44" height="5" rx="2"/><rect x="6" y="26" width="48" height="5" rx="2"/><rect x="6" y="36" width="36" height="5" rx="2"/></g><rect x="62" y="2" width="52" height="23" rx="3" fill="#9bb9b5"/><rect x="62" y="29" width="52" height="23" rx="3" fill="#9bb9b5"/></svg>',
+    "duas-horizontais": '<svg viewBox="0 0 120 54"><rect x="6" y="12" width="52" height="30" rx="3" fill="#9bb9b5"/><rect x="62" y="12" width="52" height="30" rx="3" fill="#9bb9b5"/></svg>',
     "duas-verticais": '<svg viewBox="0 0 120 54"><rect x="34" y="2" width="24" height="50" rx="3" fill="#9bb9b5"/><rect x="62" y="2" width="24" height="50" rx="3" fill="#9bb9b5"/></svg>',
     logos: '<svg viewBox="0 0 120 54"><g fill="#9bb9b5"><circle cx="20" cy="27" r="11"/><rect x="40" y="18" width="20" height="18" rx="3"/><circle cx="80" cy="27" r="11"/><rect x="96" y="20" width="18" height="14" rx="3"/></g></svg>',
     premios: '<svg viewBox="0 0 120 54"><g fill="none" stroke="#9bb9b5" stroke-width="3"><path d="M20 10c-8 8-8 26 0 34M40 10c8 8 8 26 0 34M72 10c-8 8-8 26 0 34M92 10c8 8 8 26 0 34"/></g><g fill="#c9dbd8"><rect x="24" y="22" width="12" height="4"/><rect x="76" y="22" width="12" height="4"/></g></svg>',
@@ -434,6 +437,9 @@
     texto: ["Texto", "Parágrafos na largura toda."],
     midia: ["Foto ou vídeo grande", "Ocupa a largura toda."],
     "texto-midia": ["Texto + foto ou vídeo", "Lado a lado. Você escolhe o lado."],
+    "midia-citacao": ["Vídeo grande + frase", "Vídeo largo com uma frase de destaque ao lado."],
+    "texto-duas-midias": ["Texto + dois vídeos", "Texto de um lado, dois vídeos empilhados do outro."],
+    "duas-horizontais": ["Dois vídeos horizontais", "Lado a lado, do mesmo tamanho."],
     "duas-verticais": ["Dois vídeos verticais", "Vídeos de celular, lado a lado."],
     logos: ["Logos ou selos", "Uma fileira de imagens pequenas."],
     premios: ["Prêmios", "Com os louros desenhados."],
@@ -442,6 +448,9 @@
     texto: () => ({ tipo: "texto", texto: "" }),
     midia: () => ({ tipo: "midia", midia: "", capa: "", automatico: false }),
     "texto-midia": () => ({ tipo: "texto-midia", texto: "", midia: "", capa: "", formato: "foto", lado: "esquerda", automatico: false }),
+    "midia-citacao": () => ({ tipo: "midia-citacao", midia: "", capa: "", texto: "", lado: "esquerda", automatico: false }),
+    "texto-duas-midias": () => ({ tipo: "texto-duas-midias", texto: "", lado: "esquerda", midia1: "", capa1: "", midia2: "", capa2: "", automatico: true }),
+    "duas-horizontais": () => ({ tipo: "duas-horizontais", midia1: "", capa1: "", midia2: "", capa2: "", automatico: true }),
     "duas-verticais": () => ({ tipo: "duas-verticais", midia1: "", capa1: "", midia2: "", capa2: "", automatico: false }),
     logos: () => ({ tipo: "logos", imagens: [] }),
     premios: () => ({ tipo: "premios", premios: [{ premio: "", festival: "" }] }),
@@ -503,6 +512,22 @@
           segmentado("Lado da foto ou vídeo", b, "lado", [["esquerda", "Esquerda", LADO("esquerda")], ["direita", "Direita", LADO("direita")]])),
         temVideo(b.midia) ? campoMidia("Capa do vídeo (opcional)", b, "capa", { tipo: "imagem", opcional: true }) : null,
         temVideo(b.midia) ? auto() : null);
+      case "midia-citacao": return h("div", { class: "pilha" },
+        campoMidia("Foto ou vídeo", b, "midia", { dica: "Horizontal (16:9). Vídeo em MP4.", aoMudar: repintar }),
+        campoRico("Frase de destaque", b, "texto", "Fica ao lado do vídeo, em letra maior. Uma ou duas frases curtas."),
+        segmentado("Lado do vídeo", b, "lado", [["esquerda", "Esquerda", LADO("esquerda")], ["direita", "Direita", LADO("direita")]]),
+        temVideo(b.midia) ? campoMidia("Capa do vídeo (opcional)", b, "capa", { tipo: "imagem", opcional: true, dica: "Aparece antes de dar play." }) : null,
+        temVideo(b.midia) ? auto() : null);
+      case "texto-duas-midias": return h("div", { class: "pilha" },
+        campoRico("Texto", b, "texto"),
+        h("div", { class: "grade2" }, campoMidia("Vídeo de cima", b, "midia1", { aoMudar: repintar }), campoMidia("Vídeo de baixo", b, "midia2", { aoMudar: repintar })),
+        segmentado("Lado dos vídeos", b, "lado", [["esquerda", "Texto à esquerda", LADO("direita")], ["direita", "Texto à direita", LADO("esquerda")]]),
+        temVideo(b.midia1, b.midia2) ? h("div", { class: "grade2" }, campoMidia("Capa do vídeo de cima (opcional)", b, "capa1", { tipo: "imagem", opcional: true }), campoMidia("Capa do vídeo de baixo (opcional)", b, "capa2", { tipo: "imagem", opcional: true })) : null,
+        temVideo(b.midia1, b.midia2) ? auto("Vídeos tocam sozinhos, sem som e em repetição") : null);
+      case "duas-horizontais": return h("div", { class: "pilha" },
+        h("div", { class: "grade2" }, campoMidia("Da esquerda", b, "midia1", { aoMudar: repintar }), campoMidia("Da direita", b, "midia2", { aoMudar: repintar })),
+        temVideo(b.midia1, b.midia2) ? h("div", { class: "grade2" }, campoMidia("Capa da esquerda (opcional)", b, "capa1", { tipo: "imagem", opcional: true }), campoMidia("Capa da direita (opcional)", b, "capa2", { tipo: "imagem", opcional: true })) : null,
+        temVideo(b.midia1, b.midia2) ? auto("Vídeos tocam sozinhos, sem som e em repetição") : null);
       case "duas-verticais": return h("div", { class: "pilha" },
         h("div", { class: "grade2" }, campoMidia("Vídeo da esquerda", b, "midia1", { tipo: "video" }), campoMidia("Vídeo da direita", b, "midia2", { tipo: "video" })),
         h("div", { class: "grade2" }, campoMidia("Capa da esquerda (opcional)", b, "capa1", { tipo: "imagem", opcional: true }), campoMidia("Capa da direita (opcional)", b, "capa2", { tipo: "imagem", opcional: true })),
@@ -549,6 +574,8 @@
   }
   function editarTrabalho(alvo, cfg, i) {
     const t = estado.rascunho.trabalhos[i];
+    t.artigo = t.artigo || { blocos: [] };
+    t.artigo.blocos = t.artigo.blocos || [];
     t.hashtags = t.hashtags || [];
     while (t.hashtags.length < 3) t.hashtags.push("");
     cabecalhoEdicao(alvo, cfg, t, i);
@@ -564,7 +591,10 @@
       campoMidia("Capa do vídeo (opcional)", t, "capa", { tipo: "imagem", opcional: true, dica: "Aparece enquanto o vídeo carrega." }),
       h("div", {}, h("span", { class: "rotulo" }, "Hashtags (até 3)"),
         h("div", { class: "grade3" }, [0, 1, 2].map((k) => { const inp = h("input", { type: "text", placeholder: ["#jingle", "#groovy", "#summer"][k], maxlength: 40 }); inp.value = tags[k] || ""; inp.addEventListener("input", () => { tags[k] = inp.value; sincronizar(); mudou(); }); return inp; }))),
-      segmentado("Fonte do título", t, "fonte", [["mono", "Mono (padrão)"], ["arredondada", "Arredondada"]]))));
+      segmentado("Fonte do título", t, "fonte", [["mono", "Mono (padrão)"], ["arredondada", "Arredondada"]]))),
+      h("section", { class: "cartao" }, h("h2", {}, "Case (abre ao clicar no vídeo)"),
+        h("p", { class: "dica" }, "No alto do case aparecem as hashtags, o cliente e o projeto. Monte o resto empilhando blocos. Se não tiver nenhum bloco, o vídeo não abre nada."),
+        editorBlocos(t.artigo)));
     sincronizar();
   }
 

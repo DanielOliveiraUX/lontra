@@ -423,3 +423,34 @@ html.lenis, html.lenis body { height: auto; }
   .b-dupla.f-vertical + .b-dupla.f-vertical { margin-top: -44px; }
   .b-dupla.f-vertical + .b-dupla.f-vertical .b-dupla__t { align-self: center; }
 }
+
+/* Novos blocos de artigo (case do Portfolio, como o da LG no Wix) */
+.b-cita, .b-pilha, .b-duash { display: flex; justify-content: space-between; align-items: flex-start; }
+.b-cita__m { flex: none; width: 698px; height: 391px; }
+.b-cita__t { width: 248px; font-size: 20px; line-height: 1.5; letter-spacing: 1px; }
+.b-cita.lado-direita .b-cita__m { order: 2; }
+.b-pilha__t { width: 447px; }
+.b-pilha__m { flex: none; width: 466px; display: flex; flex-direction: column; gap: 52px; }
+.b-pilha__m > div, .b-duash > div { position: relative; width: 466px; height: 262px; }
+.b-pilha.lado-direita .b-pilha__t { order: 2; }
+.b-cita__m { position: relative; }
+/* cabeçalho do case de um trabalho: hashtags, cliente e projeto */
+.pop__tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.pop__cliente { margin-top: 38px; font-size: 14px; font-weight: 700; line-height: 1.4; letter-spacing: 1.4px; }
+.pop__tags + .pop__title--trab { margin-top: 38px; }
+.pop__cliente + .pop__title--trab { margin-top: 2px; }
+.pop__title--trab + .b { margin-top: 20px; }
+/* Portfolio: o vídeo do trabalho abre o case */
+.work__media[data-popup] { cursor: pointer; }
+.work__media[data-popup] video, .work__media[data-popup] img { transition: transform 1.2s cubic-bezier(.22,1,.36,1), filter .6s; }
+.work__media[data-popup]:hover video, .work__media[data-popup]:hover img { transform: scale(1.025); filter: brightness(1.06); }
+.work__media[data-popup]:focus-visible { outline: 2px solid var(--ink-dark); outline-offset: 4px; }
+@media (max-width: 979px) {
+  .b-cita, .b-pilha, .b-duash { flex-direction: column; gap: 20px; }
+  .b-cita__m, .b-pilha__m, .b-pilha__m > div, .b-duash > div { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .b-pilha__m { aspect-ratio: auto; gap: 20px; }
+  .b-cita__t, .b-pilha__t { width: 100%; order: 0 !important; }
+  .b-cita__t { font-size: 19px; }
+  .b-cita.lado-direita .b-cita__m { order: 0; }
+  .pop__cliente, .pop__tags + .pop__title--trab { margin-top: 26px; }
+}

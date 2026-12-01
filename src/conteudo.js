@@ -1,9 +1,10 @@
 // Ler, validar e gravar o conteúdo do site (D1). Tudo o que chega da gestão passa por aqui.
 import semente from "./semente.json";
 import { limparHtml, limparTexto } from "./seguranca.js";
+import { MODELO_TRABALHO } from "./modelo-trabalho.js";
 
 export const TEXTOS_RICOS = new Set(["sobre_texto1", "sobre_assinatura2", "contato_chamada"]);
-export const TIPOS_BLOCO = ["texto", "midia", "texto-midia", "duas-verticais", "logos", "premios"];
+export const TIPOS_BLOCO = ["texto", "midia", "texto-midia", "midia-citacao", "texto-duas-midias", "duas-horizontais", "duas-verticais", "logos", "premios"];
 
 // Vídeos de fundo da Home que a gestão pode trocar: [chave, vídeo original, capa original].
 // Quem ainda não foi trocado continua usando o arquivo original (de "fixos").
@@ -12,6 +13,11 @@ export const FUNDOS = [
   ["sobre1", "m7", "m6"], ["sobre2", "m9", "m8"], ["sobre3", "m11", "m10"], ["sobre4", "m13", "m12"], ["sobre5", "m9", "m8"],
   ["contato1", "m15", "m14"], ["contato2", "m17", "m16"],
 ];
+// Trabalho que nunca teve case ganha uma cópia do case da LG (depois de salvo pela gestão, fica o que o cliente fez)
+function completarCases(c) {
+  for (const t of c.trabalhos || []) if (!t.artigo) t.artigo = structuredClone(MODELO_TRABALHO);
+  return c;
+}
 function completarFundos(c) {
   const f = c.fundos || {}, fx = c.fixos || {};
   c.fundos = Object.fromEntries(FUNDOS.map(([k, mv, mc]) => [k, f[k] ? { video: f[k].video || "", capa: f[k].capa || "" } : { video: fx[mv] || "", capa: fx[mc] || "" }]));
@@ -20,7 +26,7 @@ function completarFundos(c) {
 
 export async function lerConteudo(env) {
   const linha = env.DB ? await env.DB.prepare("SELECT id, json FROM versao ORDER BY id DESC LIMIT 1").first() : null;
-  return completarFundos(linha ? { ...JSON.parse(linha.json), _versao: linha.id } : { ...structuredClone(semente), _versao: 0 });
+  return completarCases(completarFundos(linha ? { ...JSON.parse(linha.json), _versao: linha.id } : { ...structuredClone(semente), _versao: 0 }));
 }
 
 const txt = (s, max = 400) => limparTexto(s).slice(0, max);
@@ -53,6 +59,12 @@ function bloco(b) {
       formato: ["foto", "video", "vertical"].includes(b.formato) ? b.formato : "foto",
       lado: b.lado === "direita" ? "direita" : "esquerda",
     };
+    case "midia-citacao": return { tipo, texto: limparHtml(b.texto), midia: url(b.midia), capa: url(b.capa), automatico: auto, lado: b.lado === "direita" ? "direita" : "esquerda" };
+    case "texto-duas-midias": return {
+      tipo, texto: limparHtml(b.texto), lado: b.lado === "direita" ? "direita" : "esquerda", automatico: auto,
+      midia1: url(b.midia1), capa1: url(b.capa1), midia2: url(b.midia2), capa2: url(b.capa2),
+    };
+    case "duas-horizontais":
     case "duas-verticais": return { tipo, midia1: url(b.midia1), capa1: url(b.capa1), midia2: url(b.midia2), capa2: url(b.capa2), automatico: auto };
     case "logos": return { tipo, imagens: (b.imagens || []).map(url).filter(Boolean).slice(0, 30) };
     case "premios": return { tipo, premios: (b.premios || []).slice(0, 20).map((p) => ({ premio: txt(p?.premio, 80), festival: txt(p?.festival, 120) })) };
@@ -77,6 +89,7 @@ export function validar(novo, atual) {
     video: url(t.video), capa: url(t.capa),
     hashtags: (t.hashtags || []).map((h) => txt(h, 40)).filter(Boolean).slice(0, 3),
     fonte: t.fonte === "arredondada" ? "arredondada" : "mono",
+    artigo: { blocos: (t.artigo?.blocos || []).slice(0, 60).map(bloco).filter(Boolean) },
   })), "cliente");
   const fundos = Object.fromEntries(FUNDOS.map(([k]) => {
     const n = novo?.fundos?.[k] ?? atual.fundos?.[k] ?? {};
