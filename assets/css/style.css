@@ -368,3 +368,14 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: clip; }
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* Desktop: seções da Home com 95% da altura da tela (a ponta da próxima aparece embaixo).
+   O conteúdo de cada seção fica centralizado e diminui (--fit, calculado no main.js) se a tela for baixa. */
+@media (min-width: 980px) {
+  .hero { --h: 948px; } .about { --h: 847px; } .project { --h: 817px; } .project--short { --h: 797px; } .contact { --h: 674px; }
+  .hero, .about, .project, .contact { height: 95vh; }
+  .hero .grid, .about .grid, .project .grid, .contact .grid {
+    top: 50%; bottom: auto; height: var(--h);
+    transform: translateY(-50%) scale(var(--fit, 1));
+  }
+}

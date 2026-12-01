@@ -129,7 +129,17 @@
   window.addEventListener("scroll", function () {
     if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; onScroll(); }); }
   }, { passive: true });
-  window.addEventListener("resize", function () { vh = window.innerHeight; onScroll(); });
+  /* Seções de 95vh: o conteúdo encolhe se não couber na altura da tela */
+  var ajustaveis = [].slice.call(document.querySelectorAll(".hero, .about, .project, .contact"));
+  function encaixar() {
+    ajustaveis.forEach(function (sec) {
+      var h = parseFloat(getComputedStyle(sec).getPropertyValue("--h"));
+      if (!h || window.innerWidth < 980) { sec.style.removeProperty("--fit"); return; }
+      sec.style.setProperty("--fit", Math.min(1, sec.clientHeight / h).toFixed(4));
+    });
+  }
+  encaixar();
+  window.addEventListener("resize", function () { vh = window.innerHeight; encaixar(); onScroll(); });
   onScroll();
 
   /* Vídeos da lista de trabalhos: tocam só quando estão na tela */
