@@ -226,8 +226,9 @@ button.link-arrow { background: none; border: 0; padding: 0; font-family: inheri
 .f-vertical { --m: 460px; --mh: 800px; --t: 460px; }
 .b-duas { display: flex; justify-content: space-between; }
 .b-duas > div { width: 460px; height: 800px; }
-.b-logos { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
-.b-logos img { width: auto; height: auto; max-height: 130px; max-width: 220px; object-fit: contain; background: none; }
+/* Logos: sempre numa linha só; se não couberem, todas encolhem na mesma proporção */
+.b-logos { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 24px; }
+.b-logos img { flex: 0 1 auto; min-width: 0; width: auto; height: auto; max-height: 130px; max-width: 220px; object-fit: contain; background: none; }
 .b-premios { display: flex; flex-wrap: wrap; gap: 24px 38px; padding-left: 12px; }
 .award { position: relative; flex: none; width: 210px; height: 135px; }
 .award img { position: absolute; top: 0; left: 0; width: 82px; height: 135px; object-fit: cover; background: none; }
@@ -352,8 +353,8 @@ html.has-pop, html.has-pop body { overflow: hidden; }
   .f-video .b-dupla__m { aspect-ratio: 16 / 9; }
   .f-vertical .b-dupla__m, .b-duas > div { width: 100%; max-width: 420px; height: auto; aspect-ratio: 460 / 800; align-self: center; }
   .b-duas { flex-direction: column; align-items: center; gap: 20px; }
-  .b-logos { justify-content: center; gap: 16px 20px; }
-  .b-logos img { max-height: 72px; max-width: 120px; }
+  .b-logos { justify-content: space-between; gap: 10px; }
+  .b-logos img { max-height: 72px; }
   .b-premios { justify-content: center; padding-left: 0; }
 
   /* Página Portfolio */
