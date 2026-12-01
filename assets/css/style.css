@@ -379,3 +379,9 @@ html.lenis, html.lenis body { height: auto; }
     transform: translateY(-50%) scale(var(--fit, 1));
   }
 }
+
+/* Sobre: assinatura "Lake" grande, como logotipo, com o slogan logo abaixo (ajuste de 01/12/2026) */
+@media (min-width: 980px) {
+  .about__lake { font-size: 132px; line-height: 1; letter-spacing: -3px; width: auto; white-space: nowrap; margin-left: -5px; }
+  .about__shop { line-height: 1.42; }
+}
