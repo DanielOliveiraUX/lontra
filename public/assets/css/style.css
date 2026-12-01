@@ -401,25 +401,20 @@ html.lenis, html.lenis body { height: auto; }
   .about__shop { line-height: 1.42; }
 }
 
-/* Vídeos com som nos artigos: botão de play no centro, no mesmo desenho do ícone do "veja o portfolio" */
+/* Vídeos com som nos artigos: botão de play pequeno no centro (anel branco, fundo escuro translúcido) */
 .b-midia, .b-dupla__m, .b-duas > div { position: relative; }
 .vplay {
-  /* só o círculo é clicável: com o vídeo pausado, a barra de controles embaixo continua usável */
-  position: absolute; left: 50%; top: 50%; z-index: 2; width: 132px; height: 132px; margin: -66px 0 0 -66px;
-  display: flex; align-items: center; justify-content: center;
-  padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: var(--white); background: none;
-  transition: opacity .45s cubic-bezier(.25,.46,.45,.94), visibility 0s;
+  position: absolute; left: 50%; top: 50%; z-index: 2; width: 48px; height: 48px; margin: -24px 0 0 -24px;
+  display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; color: var(--white);
+  border: 3px solid var(--white); border-radius: 50%; background: rgba(0, 0, 0, .35);
+  box-shadow: 0 1px 10px rgba(0, 0, 0, .25);
+  transition: opacity .45s cubic-bezier(.25,.46,.45,.94), transform .4s cubic-bezier(.22,1,.36,1), background .25s, visibility 0s;
 }
-.vplay svg { width: 132px; height: 132px; fill: currentColor; filter: drop-shadow(0 2px 14px rgba(0,0,0,.35));
-  transition: transform .5s cubic-bezier(.22,1,.36,1); }
-.vplay::before { content: ""; position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%;
-  background: rgba(232,230,230,.14); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); transition: transform .5s cubic-bezier(.22,1,.36,1), background .3s; }
-.vplay svg { position: relative; }
-.vplay:hover svg, .vplay:focus-visible svg { transform: scale(1.08); }
-.vplay:hover::before, .vplay:focus-visible::before { transform: scale(1.12); background: rgba(232,230,230,.26); }
-.vplay:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+.vplay svg { width: 30px; height: 30px; margin-left: 2px; fill: currentColor; }
+.vplay:hover, .vplay:focus-visible { transform: scale(1.1); background: rgba(0, 0, 0, .5); }
+.vplay:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
 .is-tocando > .vplay { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s ease, visibility 0s .3s; }
-@media (max-width: 979px) { .vplay { width: 80px; height: 80px; margin: -40px 0 0 -40px; } .vplay svg { width: 80px; height: 80px; } .vplay::before { width: 56px; height: 56px; margin: -28px 0 0 -28px; } }
+@media (max-width: 979px) { .vplay { width: 44px; height: 44px; margin: -22px 0 0 -22px; } .vplay svg { width: 24px; height: 24px; } }
 .b video[data-play]:not([controls]) { cursor: pointer; }
 
 /* Artigos (desktop): dois blocos verticais seguidos ficam escalonados como no Wix —
