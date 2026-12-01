@@ -97,7 +97,7 @@
     const c = await api("conteudo");
     estado.publicado = c; estado.rascunho = clone(c);
     const hash = location.hash.replace("#", "");
-    if (["projetos", "portfolio", "textos", "midia", "historico", "acessos"].includes(hash)) estado.aba = hash;
+    if (["projetos", "portfolio", "textos", "fundos", "midia", "historico", "acessos"].includes(hash)) estado.aba = hash;
     desenhar();
   }
 
@@ -138,6 +138,7 @@
       ["projetos", "▦", "Projetos da Home"],
       ["portfolio", "▶", "Portfolio"],
       ["textos", "✎", "Textos do site"],
+      ["fundos", "≋", "Vídeos de fundo"],
       ["midia", "▣", "Fotos e vídeos"],
       ["historico", "↺", "Histórico"],
     ];
@@ -158,11 +159,11 @@
       h("div", { class: "casca" },
         h("nav", { class: "lado", "aria-label": "Seções da gestão" },
           abas.map(([id, ic, nome], i) => [
-            i === 4 ? h("hr") : null,
+            id === "historico" ? h("hr") : null,
             h("button", { type: "button", "aria-current": estado.aba === id ? "page" : null, onclick: () => { estado.aba = id; estado.editando = null; history.replaceState(null, "", "#" + id); desenhar(); scrollTo(0, 0); } },
               h("span", { class: "ic", "aria-hidden": "true" }, ic), nome)])),
         principal));
-    const telas = { projetos: telaProjetos, portfolio: telaPortfolio, textos: telaTextos, midia: telaMidia, historico: telaHistorico, acessos: telaAcessos };
+    const telas = { projetos: telaProjetos, portfolio: telaPortfolio, textos: telaTextos, fundos: telaFundos, midia: telaMidia, historico: telaHistorico, acessos: telaAcessos };
     telas[estado.aba](principal);
     atualizarBarra();
   }
@@ -588,6 +589,38 @@
         h("div", { class: "grade3" }, campoTexto("Telefone", tx, "contato_telefone"), campoTexto("E-mail", tx, "contato_email"), campoTexto("Cidade", tx, "contato_cidade"))]),
       grupo("Botões", "Textos dos botões e links fixos.", [
         h("div", { class: "grade2" }, campoTexto("Botão fixo \"veja o portfolio\"", tx, "botao_portfolio"), campoTexto("Botão no fim do portfolio", tx, "voltar_home"))]));
+  }
+
+  // ---------- vídeos de fundo da Home ----------
+  function telaFundos(alvo) {
+    const fd = estado.rascunho.fundos || (estado.rascunho.fundos = {});
+    const cartaoVideo = (k, titulo, dica) => {
+      fd[k] = fd[k] || { video: "", capa: "" };
+      const caixa = h("div", { class: "pilha" });
+      const pintar = () => caixa.replaceChildren(...[
+        h("h3", { style: { fontSize: "15px", margin: "0" } }, titulo),
+        dica ? h("p", { class: "dica", style: { margin: "0" } }, dica) : null,
+        campoMidia("Vídeo", fd[k], "video", { tipo: "video", dica: "MP4 sem som, de preferência até 20 MB.",
+          // vídeo novo: a capa antiga não combina mais com ele
+          aoMudar: () => { fd[k].capa = ""; pintar(); } }),
+        campoMidia("Capa (opcional)", fd[k], "capa", { tipo: "imagem", opcional: true, dica: "Imagem que aparece enquanto o vídeo carrega. Pode ser um quadro do próprio vídeo." })].filter(Boolean));
+      pintar();
+      return h("div", { class: "cartao", style: { marginBottom: "14px" } }, caixa);
+    };
+    const grupo = (titulo, dica, cartoes) => h("section", { style: { marginBottom: "26px" } }, h("h2", { style: { margin: "0 0 4px" } }, titulo), h("p", { class: "dica", style: { margin: "0 0 12px" } }, dica), cartoes);
+    alvo.append(
+      h("div", { class: "cab" }, h("div", {}, h("h1", {}, "Vídeos de fundo"), h("p", {}, "Os vídeos que tocam atrás dos textos da página inicial. Troque qualquer um e clique em \"Publicar no site\"."))),
+      h("div", { class: "dica-caixa" }, h("span", { "aria-hidden": "true" }, "💡"), h("span", {}, "Os vídeos ficam em loop, sem som, e por baixo de um véu claro. Prefira vídeos horizontais (16:9), com movimento suave e sem textos.")),
+      grupo("Topo", "O vídeo grande do início da página. Ele também aparece na faixa do fim da página.", [cartaoVideo("topo", "Vídeo do topo")]),
+      grupo("Sobre", "Os cinco vídeos que se movem atrás do texto da seção Sobre, de cima para baixo na ordem em que aparecem no computador.", [
+        cartaoVideo("sobre5", "Sobre · vídeo 1", "No alto, entre as duas colunas de texto."),
+        cartaoVideo("sobre1", "Sobre · vídeo 2", "À esquerda, atrás do título."),
+        cartaoVideo("sobre4", "Sobre · vídeo 3", "À direita, atrás do texto grande."),
+        cartaoVideo("sobre3", "Sobre · vídeo 4", "No meio, mais abaixo."),
+        cartaoVideo("sobre2", "Sobre · vídeo 5", "Embaixo, perto do \"veja o portfolio\".")]),
+      grupo("Contato", "Os dois vídeos atrás do texto de contato, no fim da página.", [
+        cartaoVideo("contato1", "Contato · vídeo 1", "À direita, no alto."),
+        cartaoVideo("contato2", "Contato · vídeo 2", "À esquerda, embaixo.")]));
   }
 
   // ---------- fotos e vídeos (aba) ----------

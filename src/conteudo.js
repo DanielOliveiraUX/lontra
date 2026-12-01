@@ -5,9 +5,22 @@ import { limparHtml, limparTexto } from "./seguranca.js";
 export const TEXTOS_RICOS = new Set(["sobre_texto1", "sobre_assinatura2", "contato_chamada"]);
 export const TIPOS_BLOCO = ["texto", "midia", "texto-midia", "duas-verticais", "logos", "premios"];
 
+// Vídeos de fundo da Home que a gestão pode trocar: [chave, vídeo original, capa original].
+// Quem ainda não foi trocado continua usando o arquivo original (de "fixos").
+export const FUNDOS = [
+  ["topo", "m2", "m1"],
+  ["sobre1", "m7", "m6"], ["sobre2", "m9", "m8"], ["sobre3", "m11", "m10"], ["sobre4", "m13", "m12"], ["sobre5", "m9", "m8"],
+  ["contato1", "m15", "m14"], ["contato2", "m17", "m16"],
+];
+function completarFundos(c) {
+  const f = c.fundos || {}, fx = c.fixos || {};
+  c.fundos = Object.fromEntries(FUNDOS.map(([k, mv, mc]) => [k, f[k] ? { video: f[k].video || "", capa: f[k].capa || "" } : { video: fx[mv] || "", capa: fx[mc] || "" }]));
+  return c;
+}
+
 export async function lerConteudo(env) {
   const linha = env.DB ? await env.DB.prepare("SELECT id, json FROM versao ORDER BY id DESC LIMIT 1").first() : null;
-  return linha ? { ...JSON.parse(linha.json), _versao: linha.id } : { ...structuredClone(semente), _versao: 0 };
+  return completarFundos(linha ? { ...JSON.parse(linha.json), _versao: linha.id } : { ...structuredClone(semente), _versao: 0 });
 }
 
 const txt = (s, max = 400) => limparTexto(s).slice(0, max);
@@ -65,7 +78,11 @@ export function validar(novo, atual) {
     hashtags: (t.hashtags || []).map((h) => txt(h, 40)).filter(Boolean).slice(0, 3),
     fonte: t.fonte === "arredondada" ? "arredondada" : "mono",
   })), "cliente");
-  return { versao: 1, textos, fixos: atual.fixos, projetos, trabalhos };
+  const fundos = Object.fromEntries(FUNDOS.map(([k]) => {
+    const n = novo?.fundos?.[k] ?? atual.fundos?.[k] ?? {};
+    return [k, { video: url(n.video) || atual.fundos?.[k]?.video || "", capa: url(n.capa) }];
+  }));
+  return { versao: 1, textos, fixos: atual.fixos, fundos, projetos, trabalhos };
 }
 
 // Edição pelo lápis: troca um campo de texto pelo caminho (ex.: "projetos.2.titulo").

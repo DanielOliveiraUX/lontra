@@ -2,7 +2,7 @@
 import home from "./templates/home.html";
 import portfolio from "./templates/portfolio.html";
 
-export const VERSAO_ASSETS = "28";
+export const VERSAO_ASSETS = "29";
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const VIDEO = /\.(mp4|webm|mov|m4v)(\?|$)/i;
@@ -61,6 +61,7 @@ ${blocos}
 function preencher(tpl, c, extra) {
   return tpl
     .replace(/\{\{m:(\w+)\}\}/g, (_, k) => esc(c.fixos?.[k] ?? ""))
+    .replace(/\{\{f:(\w+)\.(video|capa)\}\}/g, (_, k, q) => esc(c.fundos?.[k]?.[q] ?? ""))
     .replace(/\{\{t:(\w+)\}\}/g, (_, k) => esc(c.textos?.[k] ?? ""))
     .replace(/\{\{r:(\w+)\}\}/g, (_, k) => c.textos?.[k] ?? "")
     .replace(/\{\{v\}\}/g, VERSAO_ASSETS)
