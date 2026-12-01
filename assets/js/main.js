@@ -10,50 +10,8 @@
      Desligada para quem pede menos movimento. */
   var lenis = null;
   if (!reduce && window.Lenis) {
-    lenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 1, allowNestedScroll: true, autoRaf: true, virtualScroll: paginar });
+    lenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 1, allowNestedScroll: true, autoRaf: true });
     window.lenis = lenis;
-  }
-
-  /* Desktop (≥980px): cada movimento da roda leva à próxima seção (ou à anterior).
-     Seção bem mais alta que a tela (sobra > 150px): primeiro mostra o fim dela, depois passa para a próxima. */
-  var secoes = [].slice.call(document.querySelectorAll("main > section"));
-  var ocupado = false, esperarPausa = false, ultimaRoda = 0;
-  function paradas() {
-    var h = window.innerHeight, max = document.documentElement.scrollHeight - h, y = window.scrollY, lista = [0, max];
-    secoes.forEach(function (sec) {
-      var top = Math.round(sec.getBoundingClientRect().top + y);
-      lista.push(top);
-      if (sec.offsetHeight - h > 150) lista.push(top + sec.offsetHeight - h);
-    });
-    return lista.map(function (v) { return Math.min(max, Math.max(0, v)); })
-      .sort(function (a, b) { return a - b; })
-      .filter(function (v, i, a) { return i === 0 || v - a[i - 1] > 40; });
-  }
-  function paginar(data) {
-    var e = data.event;
-    if (!e || e.type !== "wheel" || e.ctrlKey || window.innerWidth < 980 || secoes.length < 2) return true;
-    if (document.documentElement.classList.contains("has-pop")) return true; // artigo aberto: rola o artigo
-    if (e.target.closest && e.target.closest(".pop, .ed-barra, [contenteditable='true']")) return true;
-    if (Math.abs(data.deltaY) <= Math.abs(data.deltaX)) return true;
-    if (e.cancelable) e.preventDefault();
-    var agora = Date.now(), intervalo = agora - ultimaRoda;
-    ultimaRoda = agora;
-    if (ocupado) return false;
-    // depois de uma troca, ignora o "embalo" do trackpad até o dedo parar
-    if (esperarPausa) { if (intervalo < 220) return false; esperarPausa = false; }
-    if (Math.abs(data.deltaY) < 3) return false;
-    var y = window.scrollY, lista = paradas(), alvo = null, i;
-    if (data.deltaY > 0) { for (i = 0; i < lista.length; i++) if (lista[i] > y + 8) { alvo = lista[i]; break; } }
-    else { for (i = lista.length - 1; i >= 0; i--) if (lista[i] < y - 8) { alvo = lista[i]; break; } }
-    if (alvo === null) return false;
-    ocupado = true;
-    setTimeout(function () { if (ocupado) { ocupado = false; esperarPausa = true; } }, 1600); // segurança
-    lenis.scrollTo(alvo, {
-      duration: 1.1,
-      easing: function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; },
-      onComplete: function () { ocupado = false; esperarPausa = true; }
-    });
-    return false;
   }
 
   /* Entradas por tempo, disparadas quando o elemento aparece na tela */

@@ -219,9 +219,19 @@ async function api(req, env, url) {
     const { login, senha } = await req.json().catch(() => ({}));
     const l = String(login || "").trim().toLowerCase();
     const u = l && (await buscarUsuario(env, l));
-    const ok = u && iguais((await hashSenha(String(senha || ""), u.sal, u.iteracoes)).hash, u.hash);
+    let ok = u && iguais((await hashSenha(String(senha || ""), u.sal, u.iteracoes)).hash, u.hash);
+    let carimbo = u && u.atualizado_em;
+    if (u && !ok) {
+      // A senha guardada na Cloudflare (secret) sempre vale para a conta dela: se o secret foi
+      // trocado depois que a conta foi criada no banco, aceita o valor novo e atualiza o banco.
+      const ini = contasIniciais(env).find((c) => c.login === u.login);
+      if (ini && String(senha || "").trim() && iguais(String(senha).trim(), String(ini.senha).trim())) {
+        ok = true;
+        carimbo = await definirSenha(env, u.login, String(senha).trim());
+      }
+    }
     if (!ok) { await registrarErro(env, ip); return erro("Login ou senha incorretos.", 401); }
-    return json({ login: u.login, nome: u.nome, papel: u.papel }, 200, { "Set-Cookie": await criarSessao(await segredo(env), u.login, u.papel, u.atualizado_em) });
+    return json({ login: u.login, nome: u.nome, papel: u.papel }, 200, { "Set-Cookie": await criarSessao(await segredo(env), u.login, u.papel, carimbo) });
   }
   if (rota === "sair" && m === "POST") return json({ ok: true }, 200, { "Set-Cookie": apagarSessao() });
 
