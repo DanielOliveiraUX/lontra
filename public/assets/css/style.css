@@ -421,3 +421,10 @@ html.lenis, html.lenis body { height: auto; }
 .is-tocando > .vplay { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s ease, visibility 0s .3s; }
 @media (max-width: 979px) { .vplay { width: 80px; height: 80px; margin: -40px 0 0 -40px; } .vplay svg { width: 80px; height: 80px; } .vplay::before { width: 56px; height: 56px; margin: -28px 0 0 -28px; } }
 .b video[data-play]:not([controls]) { cursor: pointer; }
+
+/* Artigos (desktop): dois blocos verticais seguidos ficam escalonados como no Wix —
+   o segundo sobe e invade um pouco a altura do primeiro, com o texto centralizado na altura do vídeo */
+@media (min-width: 980px) {
+  .b-dupla.f-vertical + .b-dupla.f-vertical { margin-top: -44px; }
+  .b-dupla.f-vertical + .b-dupla.f-vertical .b-dupla__t { align-self: center; }
+}
