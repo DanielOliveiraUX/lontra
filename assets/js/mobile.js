@@ -13,12 +13,18 @@
     var m = sec.querySelector(".project__bg img, .project__bg video");
     if (m) itens.push({ el: m, box: sec, forca: 0.07, escala: 1.2 });
   });
-  document.querySelectorAll(".about .vid__in video, .contact .vid__in video").forEach(function (v) {
+  document.querySelectorAll(".contact .vid__in video").forEach(function (v) {
     itens.push({ el: v, box: v.parentNode, forca: 0.08, escala: 1.18 });
   });
+  // vídeos de fundo do Sobre: cada um anda numa velocidade (data-par, como no desktop)
+  var sobre = document.querySelector(".about");
+  var fundos = sobre ? [].map.call(sobre.querySelectorAll(".vid"), function (v) {
+    return { el: v, forca: Number(v.getAttribute("data-par") || 200) * 0.45 };
+  }) : [];
 
   function limpar() {
     itens.forEach(function (it) { it.el.style.transform = ""; });
+    fundos.forEach(function (f) { f.el.style.removeProperty("--my"); });
     if (btn) btn.classList.remove("m-escondido");
   }
 
@@ -32,6 +38,13 @@
       var y = it.forca * r.height * (1 - 2 * p);
       it.el.style.transform = "translate3d(0," + y.toFixed(1) + "px,0) scale(" + it.escala + ")";
     });
+    if (sobre) {
+      var rs = sobre.getBoundingClientRect();
+      if (rs.bottom > -200 && rs.top < vh + 200) {
+        var ps = Math.min(1, Math.max(0, (vh - rs.top) / (vh + rs.height)));
+        fundos.forEach(function (f) { f.el.style.setProperty("--my", (f.forca * (1 - 2 * ps)).toFixed(1) + "px"); });
+      }
+    }
     if (btn && contato) {
       var c = contato.getBoundingClientRect();
       btn.classList.toggle("m-escondido", c.top < vh * 0.85 && c.bottom > vh * 0.3);

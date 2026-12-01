@@ -11,7 +11,8 @@
   .hero .grid { gap: 22px; padding-bottom: 40px; }
   .hero__logo { width: 196px; height: 63px; }
   .hero__tagline { font-size: 30px; line-height: 1.25; max-width: 320px; }
-  .hero__down { bottom: 104px; animation: m-bob 2.4s ease-in-out infinite; }
+  .hero__down { left: 50% !important; bottom: 96px; width: 26px !important; height: 26px; margin-left: -13px; animation: m-bob 2.4s ease-in-out infinite; }
+  .hero__down img { width: 100%; height: 100%; object-fit: contain; }
   @keyframes m-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
   .marquee { top: 18px; }
 
@@ -24,14 +25,22 @@
   .about__shop { margin-top: -18px; }
   .about .link-arrow { margin-top: 6px; }
 
-  /* vídeos: o primeiro ocupa a largura toda; o segundo encosta na borda direita */
-  .about .vid:nth-child(1), .about .vid:nth-child(4) { padding: 0; }
-  .about .vid:nth-child(1) { width: calc(100% + 48px) !important; margin: 10px -24px; }
-  .about .vid:nth-child(4) { width: 82% !important; align-self: flex-end; margin: 10px -24px 10px 0; }
-  .about .vid:nth-child(1) .vid__in { aspect-ratio: 16 / 9; }
-  .about .vid:nth-child(4) .vid__in { aspect-ratio: 4 / 3; }
-  .about .vid__in video { transform: scale(1.14); will-change: transform; }
-  .about .veil { opacity: .22 !important; }
+  /* vídeos como fundo, igual ao desktop: soltos atrás do texto, lavados pelo véu
+     e com parallax (o main/mobile.js move cada um em velocidade diferente) */
+  .about { overflow: hidden; overflow: clip; }
+  .about .grid { position: static; }
+  .about .grid > p, .about .grid > h2, .about .grid > a { position: relative; z-index: 2; }
+  .about .vid { display: block; position: absolute !important; z-index: 0; padding: 0; width: 74% !important; height: auto !important; margin: 0 !important;
+    transform: translate3d(0, var(--my, 0px), 0) !important; will-change: transform; }
+  .about .vid__in { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .about .vid:nth-child(1) .veil { opacity: .84 !important; }
+  .about .vid:nth-child(2) .veil, .about .vid:nth-child(4) .veil, .about .vid:nth-child(5) .veil { opacity: .74 !important; }
+  .about .vid:nth-child(3) .veil { opacity: .64 !important; }
+  .about .vid:nth-child(1) { top: 5% !important; right: -22% !important; left: auto !important; }
+  .about .vid:nth-child(5) { top: 23% !important; left: -24% !important; }
+  .about .vid:nth-child(3) { top: 44% !important; right: -20% !important; left: auto !important; }
+  .about .vid:nth-child(4) { top: 64% !important; left: -22% !important; }
+  .about .vid:nth-child(2) { top: 83% !important; right: -18% !important; left: auto !important; }
 
   /* ---------- Projetos ---------- */
   .project, .project--short { height: 88svh; min-height: 560px; }
@@ -43,6 +52,10 @@
   .project__title { font-size: 30px; line-height: 1.15; letter-spacing: 1px; text-shadow: 0 2px 18px rgba(0,0,0,.25); }
   .project__desc { font-size: 16px; line-height: 1.6; letter-spacing: .6px; max-width: 34ch; text-shadow: 0 1px 12px rgba(0,0,0,.3); }
   .project__more { margin-top: 6px; }
+  /* enquadramento no celular: mostra o assunto da foto (que fica à direita nestas imagens) */
+  #prenuncio .project__bg img { object-position: 80% 50%; }
+  #passatempo .project__bg img { object-position: 64% 50%; }
+  #content .project__bg img { object-position: 70% 50%; }
 
   /* ---------- Contato: os dois vídeos lavados ficam atrás do texto, como no desktop ---------- */
   .contact { padding: 168px 0 176px; overflow: hidden; }
