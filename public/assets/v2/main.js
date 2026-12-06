@@ -423,6 +423,14 @@
     v.addEventListener("ended", function () { caixa.classList.remove("is-tocando"); });
   });
 
+  /* ---------------- Nunca deslocar para o lado ----------------
+     No iPhone deitado a página ocupa a tela inteira (até a área da câmera). Se, por qualquer motivo,
+     ela for empurrada para o lado (arrasto, rotação), volta na hora para a posição certa. */
+  function semDeslocamento() { if (window.scrollX !== 0) window.scrollTo(0, window.scrollY); }
+  window.addEventListener("scroll", semDeslocamento, { passive: true });
+  window.addEventListener("orientationchange", function () { setTimeout(semDeslocamento, 250); setTimeout(semDeslocamento, 700); });
+  window.addEventListener("resize", semDeslocamento);
+
   /* ---------------- Início e redimensionamento ---------------- */
   var larguraAntes = window.innerWidth;
   function iniciar() {

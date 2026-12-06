@@ -224,8 +224,9 @@ html.toque [data-snap] { scroll-snap-align: start; scroll-snap-stop: always; }
 
 /* Nada pode vazar para os lados (vídeos de fundo, flor do cabeçalho etc.): sem rolagem lateral no celular.
    "clip" corta sem criar área de rolagem e não atrapalha o cabeçalho fixo (sticky) do Portfolio. */
-html, body { overflow-x: clip; max-width: 100%; }
-@supports not (overflow: clip) { body { overflow-x: hidden; } }
+html, body { overflow-x: hidden; max-width: 100%; }
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
+body { position: relative; width: 100%; }
 html.toque { touch-action: pan-y pinch-zoom; }
 
 /* iPhone fora do Safari: a cor das faixas ao lado da câmera muda suavemente junto com a tela */
