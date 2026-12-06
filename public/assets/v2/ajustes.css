@@ -97,43 +97,45 @@ img, video, svg { -webkit-user-drag: none; }
 }
 
 /* ================================================================
-   Toque (celular, tablet e celular deitado): o navegador encaixa as telas
+   Toque (celular, tablet): o navegador encaixa as telas
    ================================================================ */
 html.toque { scroll-snap-type: y mandatory; }
 html.toque [data-snap] { scroll-snap-align: start; scroll-snap-stop: always; }
-html.toque.paisagem .work { scroll-margin-top: 180px; }
 
 /* ================================================================
-   Celular em pé (até 979px)
+   Celular (até 979px, em pé ou deitado)
+   Cada tela tem exatamente a altura da tela do aparelho (100lvh = 100vh do celular,
+   que não muda quando a barra do navegador aparece ou some).
    ================================================================ */
 @media (max-width: 979px) {
+  .hero, .project, .project--short { height: 100vh; height: 100lvh; min-height: 0; }
+  .about__tela { height: 100vh; height: 100lvh; min-height: 0; }
+
   /* Topo: logo menor, mais respiro até o slogan, e slogan numa linha só */
   .hero .grid { gap: 40px; }
   .hero__logo { width: 158px; height: 51px; }
   .hero__tagline { white-space: nowrap; max-width: none; font-size: min(30px, 6.4vw); letter-spacing: .3px; }
 
-  /* Sobre em duas telas */
+  /* Sobre em duas telas; os textos diminuem (--s, main.js) se não couberem */
   .about { padding: 0; }
   .about .grid { display: block; padding: 0; max-width: none; }
-  .about__tela { display: flex; flex-direction: column; justify-content: center; gap: 20px; position: relative; z-index: 2;
-    min-height: 100svh; max-width: 680px; margin: 0 auto; padding: 72px 24px 88px; }
+  .about__tela { --s: 1; display: flex; flex-direction: column; justify-content: center; gap: calc(20px * var(--s));
+    position: relative; z-index: 2; max-width: 680px; margin: 0 auto; padding: 64px 24px 80px; box-sizing: border-box; }
   .about__tela > * { position: relative !important; z-index: 2; top: auto !important; left: auto !important; width: auto; }
-  .about__lead { font-size: min(27px, 7vw); }
-  .about__tela .t-small { font-size: min(16.5px, 4.3vw); line-height: 1.62; }
-  .about__p4 { font-size: min(23px, 6vw); }
-  .about__lake { width: 124px; height: 40px; margin: 10px 0 0 !important; }
-  .about__shop { font-size: min(28px, 7.2vw); margin-top: -6px !important; }
+  .about__lead { font-size: calc(min(27px, 7vw) * var(--s)); }
+  .about__tela .t-small { font-size: calc(min(16.5px, 4.3vw) * var(--s)); line-height: 1.62; }
+  .about__p4 { font-size: calc(min(23px, 6vw) * var(--s)); }
+  .about__lake { width: calc(124px * var(--s)); height: calc(40px * var(--s)); margin: 10px 0 0 !important; }
+  .about__shop { font-size: calc(min(28px, 7.2vw) * var(--s)); margin-top: -6px !important; }
   .about .vid:nth-child(1) { top: 4% !important; }
   .about .vid:nth-child(5) { top: 20% !important; }
   .about .vid:nth-child(3) { top: 42% !important; }
   .about .vid:nth-child(4) { top: 62% !important; }
   .about .vid:nth-child(2) { top: 82% !important; }
 
-  /* Matérias: imagem ocupando a tela inteira */
-  .project, .project--short { height: 100svh; min-height: 0; }
-
   /* Contato + rodapé = última tela */
-  .contact { min-height: calc(100svh - 150px); padding: 48px 0; display: flex; flex-direction: column; justify-content: center; }
+  .contact { height: calc(100vh - 150px); height: calc(100lvh - 150px); min-height: 0; padding: 32px 0; box-sizing: border-box;
+    display: flex; flex-direction: column; justify-content: center; }
 
   /* ---------- Portfolio ---------- */
   .page-portfolio .phero { position: sticky; top: 0; height: 104px; --k: 0; }
@@ -144,20 +146,70 @@ html.toque.paisagem .work { scroll-margin-top: 180px; }
   .page-portfolio .marquee { top: 8px; font-size: 11px; }
   html:has(.page-portfolio) { scroll-padding-top: 104px; }
 
-  /* cada trabalho numa tela: vídeo mais vertical no centro, título e hashtags sobre as bordas do vídeo (como no desktop) */
-  .page-portfolio .work { --H: min(calc(100svh - 104px - 120px), 118vw); height: calc(100svh - 104px); padding: 0; }
+  /* cada trabalho numa tela: vídeo no centro, título e hashtags sobre as bordas do vídeo (como no desktop) */
+  .page-portfolio .work { --H: min(calc(100lvh - 104px - 120px), 118vw); --W: calc(var(--H) * .8);
+    height: calc(100vh - 104px); height: calc(100lvh - 104px); padding: 0; }
   .page-portfolio .work .grid { position: relative; height: 100%; max-width: none; padding: 0; display: flex; align-items: center; justify-content: center; }
-  .page-portfolio .work__media { position: relative !important; order: 0; width: calc(var(--H) * .8) !important; max-width: 86vw; height: var(--H); aspect-ratio: auto; margin: 0; }
+  .page-portfolio .work__media { position: relative !important; order: 0; width: var(--W) !important; max-width: 86vw; height: var(--H); aspect-ratio: auto; margin: 0; }
   .page-portfolio .work__media video, .page-portfolio .work__media img { object-fit: cover; }
   .page-portfolio .work .work__title, .page-portfolio .work .work__sub {
-    position: absolute !important; z-index: 2; left: max(10px, calc(50% - var(--H) * .4 - 18px)) !important; max-width: 74vw; margin: 0;
+    position: absolute !important; z-index: 2; left: max(10px, calc(50% - min(var(--W), 86vw) / 2 - 18px)) !important; max-width: 74vw; margin: 0;
     font-size: min(19px, 4.9vw); line-height: 1.55; letter-spacing: 1.6px; }
   .page-portfolio .work .work__title { top: calc(50% - var(--H) / 2 + 18px) !important; }
   .page-portfolio .work .work__sub { top: calc(50% - var(--H) / 2 + 18px + 2.2em) !important; }
   .page-portfolio .work .work__tags { position: absolute !important; z-index: 2; top: auto !important; left: auto !important;
-    right: max(10px, calc(50% - var(--H) * .4 - 18px)); bottom: calc(50% - var(--H) / 2 + 18px); margin: 0;
+    right: max(10px, calc(50% - min(var(--W), 86vw) / 2 - 18px)); bottom: calc(50% - var(--H) / 2 + 18px); margin: 0;
     flex-direction: column; align-items: flex-end; gap: 6px; }
   .page-portfolio .work .work__tag { font-size: min(14px, 3.7vw); }
-  .page-portfolio .pback { height: calc(100svh - 104px - 150px); display: flex; align-items: center; justify-content: center; }
+  .page-portfolio .pback { height: calc(100vh - 104px - 150px); height: calc(100lvh - 104px - 150px); display: flex; align-items: center; justify-content: center; }
   .page-portfolio .pback__btn { position: static; margin: 0; }
+}
+
+/* ================================================================
+   Celular deitado: telas baixas e largas — tudo em colunas, tamanhos pela altura
+   ================================================================ */
+@media (max-width: 979px) and (orientation: landscape) {
+  /* Topo */
+  .hero .grid { gap: 5vh; }
+  .hero__logo { width: auto; height: 15vh; aspect-ratio: 3.06; }
+  .hero__tagline { font-size: min(30px, 7.2vh); }
+  .hero__down { display: none; }
+
+  /* Sobre: cada tela em duas colunas */
+  .about__tela { display: block; columns: 2; column-gap: 6vw; max-width: 1000px; padding: 9vh 7vw 7vh; }
+  .about__tela > * { break-inside: avoid; margin: 0 0 calc(3.2vh * var(--s)) !important; }
+  .about__lead { font-size: calc(min(26px, 6.4vh) * var(--s)); line-height: 1.25; }
+  .about__tela .t-small { font-size: calc(min(15px, 3.7vh) * var(--s)); line-height: 1.55; }
+  .about__p4 { font-size: calc(min(22px, 5.4vh) * var(--s)); line-height: 1.3; }
+  .about__lake { width: calc(26vh * var(--s)); height: calc(8.5vh * var(--s)); display: block; }
+  .about__shop { font-size: calc(min(26px, 6.4vh) * var(--s)); margin-top: 0 !important; }
+  .about__tela .link-arrow { display: inline-flex; }
+
+  /* Matérias: texto à esquerda, menor */
+  .project__col { max-width: 46vw; }
+  .project__title { font-size: min(26px, 6.8vh) !important; line-height: 1.15 !important; }
+  .project__desc { font-size: min(15px, 3.8vh) !important; }
+
+  /* Contato: rodapé mais baixo, texto em duas colunas */
+  .strip { height: 70px; }
+  .strip .wave--top { height: 40px; }
+  .contact { height: calc(100vh - 68px); height: calc(100lvh - 68px); padding: 6vh 0; }
+  .contact .grid { columns: 2; column-gap: 6vw; display: block; max-width: 900px; margin: 0 auto; padding: 0 7vw; }
+  .contact .grid > *:not(.vid) { break-inside: avoid; position: relative !important; top: auto !important; left: auto !important; font-size: min(18px, 4.4vh); }
+  .contact__lead { font-size: min(28px, 7vh) !important; line-height: 1.2; }
+  .contact .grid { display: grid; grid-template-columns: 1fr 1fr; align-items: center; columns: auto; }
+
+  /* Portfolio: cabeçalho fino e vídeo horizontal */
+  .page-portfolio .phero, .page-portfolio .phero__flower { height: 64px; }
+  .page-portfolio .phero__logo { width: 84px !important; height: 29px !important; margin-top: 4px; }
+  .page-portfolio .marquee { display: none; }
+  .page-portfolio .phero .wave { height: 18px; }
+  html:has(.page-portfolio) { scroll-padding-top: 64px; }
+  .page-portfolio .work { --H: calc(100lvh - 64px - 36px); --W: min(calc(var(--H) * 1.78), 80vw);
+    height: calc(100vh - 64px); height: calc(100lvh - 64px); }
+  .page-portfolio .work__media { width: var(--W) !important; max-width: 80vw; }
+  .page-portfolio .work .work__title, .page-portfolio .work .work__sub { font-size: min(18px, 4.6vh); left: max(10px, calc(50% - var(--W) / 2 - 18px)) !important; }
+  .page-portfolio .work .work__tags { right: max(10px, calc(50% - var(--W) / 2 - 18px)); }
+  .page-portfolio .work .work__tag { font-size: min(13px, 3.4vh); }
+  .page-portfolio .pback { height: calc(100vh - 64px - 68px); height: calc(100lvh - 64px - 68px); }
 }

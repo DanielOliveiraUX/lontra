@@ -12,9 +12,7 @@
   <link rel="stylesheet" href="/assets/v2/base.css?v={{v}}">
   <link rel="stylesheet" href="/assets/v2/mobile.css?v={{v}}">
   <link rel="stylesheet" href="/assets/v2/ajustes.css?v={{v}}">
-  <script>/* celular deitado: mostra o layout do desktop inteiro na tela (largura virtual de 1100px) */
-  (function(){var m=document.querySelector('meta[name=viewport]');function f(){var w=screen.width,h=screen.height,deitado=matchMedia("(orientation: landscape)").matches,curta=Math.min(w,h)<=520&&matchMedia("(pointer: coarse)").matches;m.setAttribute("content",deitado&&curta?"width=1100":"width=device-width, initial-scale=1");document.documentElement.classList.toggle("paisagem",deitado&&curta);}f();addEventListener("orientationchange",function(){setTimeout(f,60)});matchMedia("(orientation: landscape)").addEventListener("change",f);})();
-  if (matchMedia("(hover: none) and (pointer: coarse)").matches) document.documentElement.classList.add("toque");</script>
+  <script>if (matchMedia("(hover: none) and (pointer: coarse)").matches) document.documentElement.classList.add("toque");</script>
 <!--@HEAD-->
 </head>
 <body class="page-portfolio">

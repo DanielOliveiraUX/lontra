@@ -53,7 +53,7 @@
     } else {
       document.querySelectorAll("main > section").forEach(function (sec) {
         if (sec.classList.contains("strip")) return;  // a faixa final faz parte da última tela (contato)
-        if (sec.classList.contains("about") && !desktopLargura() && !root.classList.contains("paisagem")) {
+        if (sec.classList.contains("about") && !desktopLargura()) {
           sec.querySelectorAll(".about__tela").forEach(function (t) { lista.push({ el: t, tipo: "sobre" }); });
         } else {
           lista.push({ el: sec, tipo: sec.classList.contains("about") ? "sobre" : sec.classList.contains("hero") ? "topo" : "secao" });
@@ -113,8 +113,13 @@
       var primeiroComTopo = ehPortfolio && antes === 1 && i === 0;
       if ((t.tipo !== "sobre" || subindo) && !primeiroComTopo) esconder(t);
     }
-    // descendo direto para o meio da página: o "Sobre" que ficou para trás já fica montado
-    if (antes < 0) telas.forEach(function (t, k) { if (k < i && t.tipo === "sobre") t.fx.forEach(function (el) { el.classList.add("is-in"); }); });
+    // telas do "Sobre": as que ficaram para trás (acima) continuam montadas; as que ficaram abaixo,
+    // ao voltar para cima, se desfazem — inclusive se a página pular várias telas de uma vez
+    telas.forEach(function (t, k) {
+      if (t.tipo !== "sobre" || k === i) return;
+      if (k < i) { t.timers.forEach(clearTimeout); t.fx.forEach(function (el) { el.classList.add("is-in"); }); }
+      else if (antes < 0 || i < antes) esconder(t);
+    });
     mostrar(telas[i], extra);
     if (ehPortfolio && i === 0 && telas[1]) mostrar(telas[1], extra);   // amostra do primeiro trabalho desde o início
     marcarPontos(i);
@@ -263,6 +268,16 @@
     });
   }
 
+  /* Celular: os textos do "Sobre" diminuem um pouco se não couberem numa tela */
+  function ajustarSobre() {
+    document.querySelectorAll(".about__tela").forEach(function (t) {
+      if (desktopLargura()) { t.style.removeProperty("--s"); return; }
+      var s = 1;
+      t.style.setProperty("--s", "1");
+      while (t.scrollHeight > t.clientHeight + 1 && s > 0.5) { s -= 0.04; t.style.setProperty("--s", s.toFixed(2)); }
+    });
+  }
+
   /* ---------------- Faixa de hashtags: sem buraco no fim e sem "pulo" ---------------- */
   function montarFaixa(mq) {
     var trilho = mq.querySelector(".marquee__track");
@@ -370,6 +385,7 @@
   function iniciar() {
     vh = window.innerHeight;
     encaixar();
+    ajustarSobre();
     montarTelas();
     encolherCabecalho();
     atual = -1;
@@ -378,8 +394,11 @@
   }
   iniciar();
   window.addEventListener("resize", function () {
+    // celular: a barra do navegador some/aparece ao rolar e muda só a altura — não refaz nada
+    if (toque && window.innerWidth === larguraAntes) return;
     vh = window.innerHeight;
     encaixar();
+    ajustarSobre();
     var cruzou = (larguraAntes >= 980) !== (window.innerWidth >= 980);
     larguraAntes = window.innerWidth;
     if (cruzou) { iniciar(); montarFaixas(); return; }
@@ -389,5 +408,6 @@
       if (lenis) lenis.scrollTo(p[atual], { immediate: true, force: true }); else window.scrollTo(0, p[atual]);
     }
   });
-  window.addEventListener("load", function () { encaixar(); montarFaixas(); });
+  window.addEventListener("load", function () { encaixar(); ajustarSobre(); montarFaixas(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarSobre);
 })();
