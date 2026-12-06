@@ -217,6 +217,8 @@ html.toque [data-snap] { scroll-snap-align: start; scroll-snap-stop: always; }
   .page-portfolio .work .work__title, .page-portfolio .work .work__sub { font-size: min(18px, 4.6vh); left: max(10px, calc(50% - var(--W) / 2 - 18px)) !important; }
   .page-portfolio .work .work__tags { right: max(10px, calc(50% - var(--W) / 2 - 18px)); }
   .page-portfolio .work .work__tag { font-size: min(13px, 3.4vh); }
+  /* botão fixo "veja o portfolio" no canto direito */
+  .btn-portfolio { left: auto; right: max(20px, calc(env(safe-area-inset-right) + 12px)); margin-left: 0; bottom: max(16px, env(safe-area-inset-bottom)); }
   .page-portfolio .pback { height: calc(100vh - 92px - 68px); height: calc(100lvh - 92px - 68px); }
 }
 
