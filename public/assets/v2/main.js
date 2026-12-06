@@ -34,11 +34,11 @@
   function alturaCabecalho() {
     if (!phero) return 0;
     if (!desktopLargura()) return phero.offsetHeight;   // celular: barra fixa de altura única
-    return 170;                                         // desktop: altura do cabeçalho já encolhido
+    return 180;                                         // desktop: altura do cabeçalho já encolhido
   }
   function encolherCabecalho() {
     if (!phero || !desktopLargura()) { if (phero) phero.style.removeProperty("--k"); return; }
-    phero.style.setProperty("--k", clamp(window.scrollY / 231, 0, 1).toFixed(4));
+    phero.style.setProperty("--k", clamp(window.scrollY / 221, 0, 1).toFixed(4));
   }
 
   /* ---------------- Telas ---------------- */
@@ -109,11 +109,14 @@
     if (antes >= 0 && telas[antes]) {
       var t = telas[antes], subindo = i < antes;
       // "Sobre": só se desfaz quando a página volta para cima
-      if (t.tipo !== "sobre" || subindo) esconder(t);
+      // Portfolio: o primeiro trabalho já aparece com o cabeçalho; voltar ao topo não o esconde
+      var primeiroComTopo = ehPortfolio && antes === 1 && i === 0;
+      if ((t.tipo !== "sobre" || subindo) && !primeiroComTopo) esconder(t);
     }
     // descendo direto para o meio da página: o "Sobre" que ficou para trás já fica montado
     if (antes < 0) telas.forEach(function (t, k) { if (k < i && t.tipo === "sobre") t.fx.forEach(function (el) { el.classList.add("is-in"); }); });
     mostrar(telas[i], extra);
+    if (ehPortfolio && i === 0 && telas[1]) mostrar(telas[1], extra);   // amostra do primeiro trabalho desde o início
     marcarPontos(i);
   }
 

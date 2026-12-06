@@ -20,6 +20,11 @@ img, video, svg { -webkit-user-drag: none; }
   display: none !important; -webkit-appearance: none; opacity: 0 !important;
 }
 
+/* "leia mais": o sublinhado se desenha da esquerda para a direita no hover */
+.project__more span { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; padding-bottom: 2px;
+  transition: background-size .45s cubic-bezier(.22,.61,.36,1); }
+.project__more:hover span, .project__more:focus-visible span { background-size: 100% 1px; }
+@media (hover: none) { .project__more span { background-size: 0 1px !important; } }
 /* Links com seta: sem sublinhado no hover */
 .link-arrow:hover span, .link-arrow:focus-visible span { text-decoration: none; }
 /* "veja o portfolio": a bolinha começa apontando para baixo e gira virando um play, como no "leia mais" */
@@ -76,15 +81,15 @@ img, video, svg { -webkit-user-drag: none; }
 .hero .wave--bottom { bottom: -1px; }
 
 /* ---------- Portfolio (desktop): cabeçalho fixo que encolhe; trabalhos rolam no fundo branco ---------- */
-.page-portfolio .phero { --k: 0; position: fixed; z-index: 15; top: 0; left: 0; right: 0; height: calc(401px - 231px * var(--k)); }
+.page-portfolio .phero { --k: 0; position: fixed; z-index: 15; top: 0; left: 0; right: 0; height: calc(401px - 221px * var(--k)); }
 .phero-espaco { height: 401px; }
 .page-portfolio .phero__flower { top: auto; bottom: 0; }
-.page-portfolio .phero .wave { z-index: 3; height: calc(100px - 40px * var(--k)); bottom: -1px; }
+.page-portfolio .phero .wave { z-index: 3; height: 100px; bottom: -1px; } /* altura fixa: a onda não se deforma quando o cabeçalho encolhe */
 .page-portfolio .phero .grid { z-index: 4; }
-.page-portfolio .phero__logo { transform-origin: 0 0; transform: translateY(calc(-101px * var(--k))) scale(calc(1 - .25 * var(--k))); }
+.page-portfolio .phero__logo { transform-origin: 0 0; transform: translateY(calc(-112px * var(--k))) scale(calc(1 - .25 * var(--k))); }
 .page-portfolio .marquee { z-index: 4; opacity: calc(1 - var(--k) * 2.2); } /* a faixa some quando o cabeçalho encolhe, para não encostar no logo */
 @media (min-width: 980px) {
-  .page-portfolio .work { --h: 980px; height: calc(100vh - 170px); }
+  .page-portfolio .work { --h: 980px; height: calc(100vh - 180px); }
   .page-portfolio .work .grid { top: 50%; bottom: auto; height: 980px; transform: translateY(-50%) scale(var(--fit, 1)); }
   /* vídeo maior, como no Wix atualizado: o "LG" fica dentro do quadro do vídeo */
   .work__media { left: -238px; top: 45px; width: 1363px; height: 766px; }
@@ -96,7 +101,7 @@ img, video, svg { -webkit-user-drag: none; }
    ================================================================ */
 html.toque { scroll-snap-type: y mandatory; }
 html.toque [data-snap] { scroll-snap-align: start; scroll-snap-stop: always; }
-html.toque.paisagem .work { scroll-margin-top: 170px; }
+html.toque.paisagem .work { scroll-margin-top: 180px; }
 
 /* ================================================================
    Celular em pé (até 979px)
