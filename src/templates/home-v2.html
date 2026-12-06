@@ -12,7 +12,12 @@
   <link rel="stylesheet" href="/assets/v2/base.css?v={{v}}">
   <link rel="stylesheet" href="/assets/v2/mobile.css?v={{v}}">
   <link rel="stylesheet" href="/assets/v2/ajustes.css?v={{v}}">
-  <script>if (matchMedia("(hover: none) and (pointer: coarse)").matches) document.documentElement.classList.add("toque");</script>
+  <script>/* iPhone: só o Safari respeita a tela cheia (viewport-fit=cover). Chrome e outros apps no iPhone
+     deslocam a página para o lado e cortam a borda — neles fica o modo normal, e as faixas ao lado
+     da câmera recebem a cor da tela que está aparecendo (main.js). */
+  (function(){var ua=navigator.userAgent,ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(ios&&/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Instagram|FBAN|FBAV|Line\//.test(ua)){document.querySelector('meta[name=viewport]').setAttribute("content","width=device-width, initial-scale=1");document.documentElement.classList.add("ios-app");}})();
+  if (matchMedia("(hover: none) and (pointer: coarse)").matches) document.documentElement.classList.add("toque");</script>
 <!--@HEAD-->
 </head>
 <body>

@@ -227,3 +227,6 @@ html.toque [data-snap] { scroll-snap-align: start; scroll-snap-stop: always; }
 html, body { overflow-x: clip; max-width: 100%; }
 @supports not (overflow: clip) { body { overflow-x: hidden; } }
 html.toque { touch-action: pan-y pinch-zoom; }
+
+/* iPhone fora do Safari: a cor das faixas ao lado da câmera muda suavemente junto com a tela */
+html.ios-app, html.ios-app body { transition: background-color .5s ease; }

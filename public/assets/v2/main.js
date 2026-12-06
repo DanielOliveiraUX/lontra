@@ -120,9 +120,52 @@
       if (k < i) { t.timers.forEach(clearTimeout); t.fx.forEach(function (el) { el.classList.add("is-in"); }); }
       else if (antes < 0 || i < antes) esconder(t);
     });
+    pintarLaterais(telas[i]);
     mostrar(telas[i], extra);
     if (ehPortfolio && i === 0 && telas[1]) mostrar(telas[1], extra);   // amostra do primeiro trabalho desde o início
     marcarPontos(i);
+  }
+
+  /* ---------------- Faixas ao lado da câmera (celular deitado) ----------------
+     Fora do Safari, o iPhone deitado deixa uma faixa de cada lado da página, pintada com a cor de fundo
+     da página. Para ela não aparecer branca, a cor acompanha a borda da imagem/vídeo da tela atual. */
+  var corPadrao = "#f9f9f9", amostra = document.createElement("canvas");
+  amostra.width = 4; amostra.height = 24;
+  function corDaBorda(midia) {
+    try {
+      var iw = midia.videoWidth || midia.naturalWidth, ih = midia.videoHeight || midia.naturalHeight;
+      if (!iw || !ih) return null;
+      var r = midia.getBoundingClientRect(), W = r.width || innerWidth, H = r.height || innerHeight;
+      var esc = Math.max(W / iw, H / ih), vw = W / esc, vh2 = H / esc;
+      var pos = (getComputedStyle(midia).objectPosition || "50% 50%").split(" ");
+      var px = parseFloat(pos[0]) / 100, py = parseFloat(pos[1] || "50%") / 100;
+      if (!isFinite(px)) px = 0.5; if (!isFinite(py)) py = 0.5;
+      var x0 = (iw - vw) * px, y0 = (ih - vh2) * py, faixa = Math.max(2, vw * 0.03);
+      var c = amostra.getContext("2d", { willReadFrequently: true });
+      c.drawImage(midia, x0, y0, faixa, vh2, 0, 0, 2, 24);                 // borda esquerda
+      c.drawImage(midia, x0 + vw - faixa, y0, faixa, vh2, 2, 0, 2, 24);    // borda direita
+      var d = c.getImageData(0, 0, 4, 24).data, t = [0, 0, 0];
+      for (var k = 0; k < d.length; k += 4) { t[0] += d[k]; t[1] += d[k + 1]; t[2] += d[k + 2]; }
+      var n = d.length / 4;
+      return "rgb(" + Math.round(t[0] / n) + "," + Math.round(t[1] / n) + "," + Math.round(t[2] / n) + ")";
+    } catch (e) { return null; }
+  }
+  function pintarLaterais(t) {
+    if (!root.classList.contains("ios-app") || !t) return;
+    var cor = corPadrao, midia = null;
+    if (t.tipo === "topo" && !ehPortfolio) midia = document.querySelector(".hero .fixed-bg video, .hero .fixed-bg img");
+    else if (t.el.classList && t.el.classList.contains("project")) midia = t.el.querySelector(".project__bg video, .project__bg img");
+    if (midia) {
+      var c = corDaBorda(midia);
+      if (c) cor = c;
+      else {
+        cor = t.tipo === "topo" ? "#6c8e93" : "#2b2b2b";
+        var tentar = function () { if (telas[atual] === t) pintarLaterais(t); };
+        midia.addEventListener(midia.tagName === "VIDEO" ? "loadeddata" : "load", tentar, { once: true });
+      }
+    }
+    root.style.backgroundColor = cor;
+    document.body.style.backgroundColor = cor;
   }
 
   /* ---------------- Paginação (desktop) ---------------- */
