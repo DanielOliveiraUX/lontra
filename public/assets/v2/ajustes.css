@@ -176,7 +176,10 @@ html.toque [data-snap] { scroll-snap-align: start; scroll-snap-stop: always; }
   .hero__down { display: none; }
 
   /* Sobre: cada tela em duas colunas */
-  .about__tela { display: block; columns: 2; column-gap: 6vw; max-width: 1000px; padding: 9vh 7vw 7vh; }
+  .about__tela { display: block; columns: 2; column-gap: 6vw; max-width: none; margin: 0;
+    padding: 9vh max(7vw, calc(env(safe-area-inset-right) + 20px)) 7vh max(7vw, calc(env(safe-area-inset-left) + 20px)); }
+  /* vídeos de fundo do Sobre menores, para não brigar com o texto */
+  .about .vid { width: 34% !important; }
   .about__tela > * { break-inside: avoid; margin: 0 0 calc(3.2vh * var(--s)) !important; }
   .about__lead { font-size: calc(min(26px, 6.4vh) * var(--s)); line-height: 1.25; }
   .about__tela .t-small { font-size: calc(min(15px, 3.7vh) * var(--s)); line-height: 1.55; }
@@ -186,30 +189,33 @@ html.toque [data-snap] { scroll-snap-align: start; scroll-snap-stop: always; }
   .about__tela .link-arrow { display: inline-flex; }
 
   /* Matérias: texto à esquerda, menor */
-  .project__col { max-width: 46vw; }
+  .project__col { max-width: none; margin: 0; justify-content: center; gap: 2.6vh;
+    padding: 8vh 46vw 8vh max(7vw, calc(env(safe-area-inset-left) + 20px)); }
   .project__title { font-size: min(26px, 6.8vh) !important; line-height: 1.15 !important; }
   .project__desc { font-size: min(15px, 3.8vh) !important; }
 
   /* Contato: rodapé mais baixo, texto em duas colunas */
   .strip { height: 70px; }
-  .strip .wave--top { height: 40px; }
+  .strip .wave--top { height: 5.3vw; }
   .contact { height: calc(100vh - 68px); height: calc(100lvh - 68px); padding: 6vh 0; }
-  .contact .grid { columns: 2; column-gap: 6vw; display: block; max-width: 900px; margin: 0 auto; padding: 0 7vw; }
-  .contact .grid > *:not(.vid) { break-inside: avoid; position: relative !important; top: auto !important; left: auto !important; font-size: min(18px, 4.4vh); }
-  .contact__lead { font-size: min(28px, 7vh) !important; line-height: 1.2; }
-  .contact .grid { display: grid; grid-template-columns: 1fr 1fr; align-items: center; columns: auto; }
+  /* contato: um bloco embaixo do outro */
+  .contact .grid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; max-width: 720px; margin: 0 auto; padding: 0 7vw; }
+  .contact .grid > *:not(.vid) { position: relative !important; top: auto !important; left: auto !important; font-size: min(16px, 4vh); line-height: 1.6; }
+  .contact__lead { font-size: min(24px, 6vh) !important; line-height: 1.25 !important; }
 
   /* Portfolio: cabeçalho fino e vídeo horizontal */
-  .page-portfolio .phero, .page-portfolio .phero__flower { height: 64px; }
-  .page-portfolio .phero__logo { width: 84px !important; height: 29px !important; margin-top: 4px; }
+  /* cabeçalho: a onda guarda a proporção do desenho (não fica achatada na tela larga) */
+  .page-portfolio .phero, .page-portfolio .phero__flower { height: 92px; }
+  .page-portfolio .phero .grid { align-items: flex-start; padding-top: 10px; }
+  .page-portfolio .phero__logo { width: 84px !important; height: 29px !important; margin-top: 0; }
   .page-portfolio .marquee { display: none; }
-  .page-portfolio .phero .wave { height: 18px; }
-  html:has(.page-portfolio) { scroll-padding-top: 64px; }
-  .page-portfolio .work { --H: calc(100lvh - 64px - 36px); --W: min(calc(var(--H) * 1.78), 80vw);
-    height: calc(100vh - 64px); height: calc(100lvh - 64px); }
+  .page-portfolio .phero .wave { height: 5.3vw; } /* proporção natural do desenho da onda (1920 × 101) */
+  html:has(.page-portfolio) { scroll-padding-top: 92px; }
+  .page-portfolio .work { --H: calc(100lvh - 92px - 28px); --W: min(calc(var(--H) * 1.78), 78vw);
+    height: calc(100vh - 92px); height: calc(100lvh - 92px); }
   .page-portfolio .work__media { width: var(--W) !important; max-width: 80vw; }
   .page-portfolio .work .work__title, .page-portfolio .work .work__sub { font-size: min(18px, 4.6vh); left: max(10px, calc(50% - var(--W) / 2 - 18px)) !important; }
   .page-portfolio .work .work__tags { right: max(10px, calc(50% - var(--W) / 2 - 18px)); }
   .page-portfolio .work .work__tag { font-size: min(13px, 3.4vh); }
-  .page-portfolio .pback { height: calc(100vh - 64px - 68px); height: calc(100lvh - 64px - 68px); }
+  .page-portfolio .pback { height: calc(100vh - 92px - 68px); height: calc(100lvh - 92px - 68px); }
 }
