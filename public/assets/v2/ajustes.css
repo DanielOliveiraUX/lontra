@@ -219,3 +219,9 @@ html.toque [data-snap] { scroll-snap-align: start; scroll-snap-stop: always; }
   .page-portfolio .work .work__tag { font-size: min(13px, 3.4vh); }
   .page-portfolio .pback { height: calc(100vh - 92px - 68px); height: calc(100lvh - 92px - 68px); }
 }
+
+/* Nada pode vazar para os lados (vídeos de fundo, flor do cabeçalho etc.): sem rolagem lateral no celular.
+   "clip" corta sem criar área de rolagem e não atrapalha o cabeçalho fixo (sticky) do Portfolio. */
+html, body { overflow-x: clip; max-width: 100%; }
+@supports not (overflow: clip) { body { overflow-x: hidden; } }
+html.toque { touch-action: pan-y pinch-zoom; }
