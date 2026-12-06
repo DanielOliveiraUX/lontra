@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lake | Portfolio</title>
+  <meta name="description" content="Portfolio da Lake — trabalhos de trilha, sound design e jingles.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono&family=Quicksand:wght@400;700&family=Varela+Round&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%A6%A6%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/v2/base.css?v={{v}}">
+  <link rel="stylesheet" href="/assets/v2/mobile.css?v={{v}}">
+  <link rel="stylesheet" href="/assets/v2/ajustes.css?v={{v}}">
+  <script>/* celular deitado: mostra o layout do desktop inteiro na tela (largura virtual de 1100px) */
+  (function(){var m=document.querySelector('meta[name=viewport]');function f(){var w=screen.width,h=screen.height,deitado=matchMedia("(orientation: landscape)").matches,curta=Math.min(w,h)<=520&&matchMedia("(pointer: coarse)").matches;m.setAttribute("content",deitado&&curta?"width=1100":"width=device-width, initial-scale=1");document.documentElement.classList.toggle("paisagem",deitado&&curta);}f();addEventListener("orientationchange",function(){setTimeout(f,60)});matchMedia("(orientation: landscape)").addEventListener("change",f);})();
+  if (matchMedia("(hover: none) and (pointer: coarse)").matches) document.documentElement.classList.add("toque");</script>
+<!--@HEAD-->
+</head>
+<body class="page-portfolio">
+  <main id="main">
+
+    <!-- Topo -->
+    <section class="sec phero" id="topo">
+      <div class="fixed-bg" aria-hidden="true">
+        <video autoplay muted loop playsinline poster="{{m:m1}}">
+          <source src="{{m:m2}}" type="video/mp4">
+        </video>
+      </div>
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__track"><span>#storytelling&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#sounddesign&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#foley&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#soundtrack&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#voiceover&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#jingles&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#advertising&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#film&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span>#storytelling&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#sounddesign&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#foley&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#soundtrack&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#voiceover&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#jingles&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#advertising&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#film&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></div>
+      </div>
+      <img class="phero__flower" src="{{m:m19}}" alt="" aria-hidden="true">
+      <div class="grid">
+        <h1 class="phero__logo"><a href="/v2/"><img src="{{m:m20}}" alt="Lake — voltar à home"></a></h1>
+      </div>
+      <div class="wave wave--bottom" aria-hidden="true"></div>
+    </section>
+    <div class="phero-espaco" aria-hidden="true"></div>
+
+    <!-- Trabalhos publicados -->
+<!--@TRABALHOS-->
+
+    <section class="sec pback">
+      <a class="pback__btn" href="/v2/" data-edit="textos.voltar_home">{{t:voltar_home}}</a>
+    </section>
+
+    <!-- faixa final -->
+    <section class="sec strip" aria-hidden="true">
+      <div class="fixed-bg">
+        <video autoplay muted loop playsinline poster="{{m:m1}}">
+          <source src="{{m:m2}}" type="video/mp4">
+        </video>
+      </div>
+      <div class="wave wave--top"></div>
+      <img class="strip__flower" src="{{m:m18}}" alt="">
+    </section>
+  </main>
+
+  <!-- Cases dos trabalhos (abrem ao clicar no vídeo) -->
+<!--@ARTIGOS-->
+
+  <nav class="pnav" aria-label="Trabalhos">
+<!--@MENU-->
+  </nav>
+
+  <script src="/assets/js/lenis.min.js?v={{v}}" defer></script>
+  <script src="/assets/v2/main.js?v={{v}}" defer></script>
+  <script src="/assets/v2/mobile.js?v={{v}}" defer></script>
+<!--@EDITOR-->
+</body>
+</html>

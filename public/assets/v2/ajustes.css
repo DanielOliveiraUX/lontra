@@ -1,0 +1,158 @@
+/* ================================================================
+   Lake v2 — ajustes pedidos pelo cliente (Notion "Considerações Site Lake", 06/12/2026).
+   Carregado depois de base.css e mobile.css; só vale nas páginas /v2.
+   ================================================================ */
+
+/* ---------- Geral ---------- */
+/* Textos e vídeos não podem ser selecionados nem arrastados (o lápis da gestão continua funcionando) */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+img, video, svg { -webkit-user-drag: none; }
+.fixed-bg, .vid, .project__bg, .hero__beach, .strip__flower, .phero__flower, .wave { pointer-events: none; }
+[contenteditable="true"], .ed-barra, .ed-barra * { -webkit-user-select: text; user-select: text; }
+
+/* Vídeos de fundo: nunca mostram o botão de play do navegador (Chrome novo no celular) */
+.fixed-bg video::-webkit-media-controls, .vid video::-webkit-media-controls,
+.project__bg video::-webkit-media-controls, .work__media video::-webkit-media-controls,
+.fixed-bg video::-webkit-media-controls-start-playback-button, .vid video::-webkit-media-controls-start-playback-button,
+.project__bg video::-webkit-media-controls-start-playback-button, .work__media video::-webkit-media-controls-start-playback-button,
+.fixed-bg video::-webkit-media-controls-overlay-play-button, .vid video::-webkit-media-controls-overlay-play-button,
+.work__media video::-webkit-media-controls-overlay-play-button {
+  display: none !important; -webkit-appearance: none; opacity: 0 !important;
+}
+
+/* Links com seta: sem sublinhado no hover */
+.link-arrow:hover span, .link-arrow:focus-visible span { text-decoration: none; }
+/* "veja o portfolio": a bolinha começa apontando para baixo e gira virando um play, como no "leia mais" */
+.link-arrow--gira svg { transform: rotate(90deg); transition: transform .22s cubic-bezier(.34,1.7,.6,1); }
+.link-arrow--gira:hover svg, .link-arrow--gira:focus-visible svg { transform: rotate(2deg) scale(1.2); }
+
+/* Faixa de hashtags: distância e velocidade calculadas no main.js (uma cópia por vez, sem buraco) */
+.marquee__track { animation: marquee-v2 var(--mq-dur, 20s) linear infinite; will-change: transform; backface-visibility: hidden; }
+@keyframes marquee-v2 { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--mq-dist, -50%), 0, 0); } }
+
+/* ---------- Animações: mais cadência na entrada, saída ao contrário e mais rápida ---------- */
+.fx { transition-timing-function: cubic-bezier(.22,.61,.36,1); }
+.fx-fade { transition-duration: 1.6s; }
+.fx-blur6 { transition-duration: 1.8s; }
+.fx-blur25 { transition-duration: 1.7s; }
+.fx-clip { transition-duration: 1.4s; }
+.fx-reveal-up { transition-duration: 1.5s; }
+.fx-wipe { transition-duration: 1.8s; }
+.fx-logo { opacity: 0; filter: blur(10px); transform: scale(.94); transition-duration: 1.9s; }
+.fx-logo.is-in { transform: none; }
+.fx:not(.is-in) { transition-duration: .6s; transition-timing-function: cubic-bezier(.55,.06,.68,.19); }
+@media (prefers-reduced-motion: reduce) { .fx-logo { transform: none !important; } }
+
+/* ---------- Topo ---------- */
+.hero__logo { transform-origin: 50% 50%; }
+
+/* ---------- Sobre ---------- */
+.about__tela { display: contents; }
+.about__lake img { display: block; width: 100%; height: 100%; object-fit: contain; filter: brightness(0) invert(.35); } /* logo da Lake na cor do texto */
+@media (min-width: 980px) {
+  .about__tela > * { position: absolute; z-index: 2; }
+  /* assinatura com as proporções do Wix: o logo ocupa o lugar do "Lake." (34px) e o slogan vem logo abaixo */
+  .about__lake { width: 96px; height: 31px; font-size: 0; letter-spacing: 0; margin-left: 0; }
+  .about__shop { line-height: 37.4px; }
+}
+
+/* ---------- Projetos ---------- */
+/* enquadramento da imagem e escurecimento escolhidos na gestão */
+.project__bg[style*="--fx"] img, .project__bg[style*="--fx"] video { object-position: var(--fx) var(--fy); }
+.project__bg::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #000; opacity: var(--esc, 0); pointer-events: none; }
+
+/* ---------- Desktop: cada tela preenche a janela inteira ---------- */
+@media (min-width: 980px) {
+  .hero, .about, .project, .project--short { height: 100vh; }
+  /* última tela = contato + rodapé de água (a rolagem termina com o rodapé embaixo) */
+  .contact { height: calc(100vh - 209px); }  /* 211px do rodapé − 2px de sobreposição */
+  /* projetos: o texto fica preso ao topo da imagem, com a mesma distância do Wix */
+  .project .grid { top: 0; transform: scale(var(--fit, 1)); transform-origin: 50% 0; }
+  .project--short .project__col { top: 0; }
+}
+/* linha fina entre o contato e o rodapé: as duas peças se sobrepõem 2px */
+.strip { margin-top: -2px; }
+.wave--top { top: -1px; }
+.hero .wave--bottom { bottom: -1px; }
+
+/* ---------- Portfolio (desktop): cabeçalho fixo que encolhe; trabalhos rolam no fundo branco ---------- */
+.page-portfolio .phero { --k: 0; position: fixed; z-index: 15; top: 0; left: 0; right: 0; height: calc(401px - 231px * var(--k)); }
+.phero-espaco { height: 401px; }
+.page-portfolio .phero__flower { top: auto; bottom: 0; }
+.page-portfolio .phero .wave { z-index: 3; height: calc(100px - 40px * var(--k)); bottom: -1px; }
+.page-portfolio .phero .grid { z-index: 4; }
+.page-portfolio .phero__logo { transform-origin: 0 0; transform: translateY(calc(-101px * var(--k))) scale(calc(1 - .25 * var(--k))); }
+.page-portfolio .marquee { z-index: 4; opacity: calc(1 - var(--k) * 2.2); } /* a faixa some quando o cabeçalho encolhe, para não encostar no logo */
+@media (min-width: 980px) {
+  .page-portfolio .work { --h: 980px; height: calc(100vh - 170px); }
+  .page-portfolio .work .grid { top: 50%; bottom: auto; height: 980px; transform: translateY(-50%) scale(var(--fit, 1)); }
+  /* vídeo maior, como no Wix atualizado: o "LG" fica dentro do quadro do vídeo */
+  .work__media { left: -238px; top: 45px; width: 1363px; height: 766px; }
+  .work__tags { left: 750px; }
+}
+
+/* ================================================================
+   Toque (celular, tablet e celular deitado): o navegador encaixa as telas
+   ================================================================ */
+html.toque { scroll-snap-type: y mandatory; }
+html.toque [data-snap] { scroll-snap-align: start; scroll-snap-stop: always; }
+html.toque.paisagem .work { scroll-margin-top: 170px; }
+
+/* ================================================================
+   Celular em pé (até 979px)
+   ================================================================ */
+@media (max-width: 979px) {
+  /* Topo: logo menor, mais respiro até o slogan, e slogan numa linha só */
+  .hero .grid { gap: 40px; }
+  .hero__logo { width: 158px; height: 51px; }
+  .hero__tagline { white-space: nowrap; max-width: none; font-size: min(30px, 6.4vw); letter-spacing: .3px; }
+
+  /* Sobre em duas telas */
+  .about { padding: 0; }
+  .about .grid { display: block; padding: 0; max-width: none; }
+  .about__tela { display: flex; flex-direction: column; justify-content: center; gap: 20px; position: relative; z-index: 2;
+    min-height: 100svh; max-width: 680px; margin: 0 auto; padding: 72px 24px 88px; }
+  .about__tela > * { position: relative !important; z-index: 2; top: auto !important; left: auto !important; width: auto; }
+  .about__lead { font-size: min(27px, 7vw); }
+  .about__tela .t-small { font-size: min(16.5px, 4.3vw); line-height: 1.62; }
+  .about__p4 { font-size: min(23px, 6vw); }
+  .about__lake { width: 124px; height: 40px; margin: 10px 0 0 !important; }
+  .about__shop { font-size: min(28px, 7.2vw); margin-top: -6px !important; }
+  .about .vid:nth-child(1) { top: 4% !important; }
+  .about .vid:nth-child(5) { top: 20% !important; }
+  .about .vid:nth-child(3) { top: 42% !important; }
+  .about .vid:nth-child(4) { top: 62% !important; }
+  .about .vid:nth-child(2) { top: 82% !important; }
+
+  /* Matérias: imagem ocupando a tela inteira */
+  .project, .project--short { height: 100svh; min-height: 0; }
+
+  /* Contato + rodapé = última tela */
+  .contact { min-height: calc(100svh - 150px); padding: 48px 0; display: flex; flex-direction: column; justify-content: center; }
+
+  /* ---------- Portfolio ---------- */
+  .page-portfolio .phero { position: sticky; top: 0; height: 104px; --k: 0; }
+  .phero-espaco { display: none; }
+  .page-portfolio .phero__flower { height: 104px; width: 1300px; margin-left: -650px; object-position: 50% 100%; }
+  .page-portfolio .phero__logo { width: 116px !important; height: 40px !important; transform: none; margin-top: 10px; }
+  .page-portfolio .phero .wave { height: 26px; }
+  .page-portfolio .marquee { top: 8px; font-size: 11px; }
+  html:has(.page-portfolio) { scroll-padding-top: 104px; }
+
+  /* cada trabalho numa tela: vídeo mais vertical no centro, título e hashtags sobre as bordas do vídeo (como no desktop) */
+  .page-portfolio .work { --H: min(calc(100svh - 104px - 120px), 118vw); height: calc(100svh - 104px); padding: 0; }
+  .page-portfolio .work .grid { position: relative; height: 100%; max-width: none; padding: 0; display: flex; align-items: center; justify-content: center; }
+  .page-portfolio .work__media { position: relative !important; order: 0; width: calc(var(--H) * .8) !important; max-width: 86vw; height: var(--H); aspect-ratio: auto; margin: 0; }
+  .page-portfolio .work__media video, .page-portfolio .work__media img { object-fit: cover; }
+  .page-portfolio .work .work__title, .page-portfolio .work .work__sub {
+    position: absolute !important; z-index: 2; left: max(10px, calc(50% - var(--H) * .4 - 18px)) !important; max-width: 74vw; margin: 0;
+    font-size: min(19px, 4.9vw); line-height: 1.55; letter-spacing: 1.6px; }
+  .page-portfolio .work .work__title { top: calc(50% - var(--H) / 2 + 18px) !important; }
+  .page-portfolio .work .work__sub { top: calc(50% - var(--H) / 2 + 18px + 2.2em) !important; }
+  .page-portfolio .work .work__tags { position: absolute !important; z-index: 2; top: auto !important; left: auto !important;
+    right: max(10px, calc(50% - var(--H) * .4 - 18px)); bottom: calc(50% - var(--H) / 2 + 18px); margin: 0;
+    flex-direction: column; align-items: flex-end; gap: 6px; }
+  .page-portfolio .work .work__tag { font-size: min(14px, 3.7vw); }
+  .page-portfolio .pback { height: calc(100svh - 104px - 150px); display: flex; align-items: center; justify-content: center; }
+  .page-portfolio .pback__btn { position: static; margin: 0; }
+}

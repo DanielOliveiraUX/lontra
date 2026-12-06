@@ -1,8 +1,10 @@
 // Monta as páginas a partir do conteúdo. O HTML do desktop é o mesmo da versão estática.
 import home from "./templates/home.html";
 import portfolio from "./templates/portfolio.html";
+import homeV2 from "./templates/home-v2.html";
+import portfolioV2 from "./templates/portfolio-v2.html";
 
-export const VERSAO_ASSETS = "35";
+export const VERSAO_ASSETS = "36";
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const VIDEO = /\.(mp4|webm|mov|m4v)(\?|$)/i;
@@ -106,25 +108,33 @@ function preencher(tpl, c, extra) {
 // posição original de cada item (para o lápis apontar o item certo mesmo com itens escondidos)
 const visiveis = (lista) => (lista || []).map((x, i) => [x, i]).filter(([x]) => x.publicado !== false);
 
-export function renderHome(c, { head = "", editor = "" } = {}) {
+// v2: enquadramento da imagem (ponto de foco) e escurecimento, definidos na gestão
+const num = (v, a, b, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(b, Math.max(a, n)) : d; };
+function fundoV2(p) {
+  const e = num(p.escurecer, 0, 70, 0);
+  const foco = p.foco ? `--fx:${num(p.foco.x, 0, 100, 50)}%;--fy:${num(p.foco.y, 0, 100, 50)}%;` : "";
+  return foco || e ? ` style="${foco}--esc:${(e / 100).toFixed(2)}"` : "";
+}
+
+export function renderHome(c, { head = "", editor = "", v2 = false } = {}) {
   const ps = visiveis(c.projetos);
   const PROJETOS = ps.map(([p, i], n) => `    <section class="sec project${p.id === "prenuncio" ? " project--short" : ""}" id="${esc(p.id)}">
-      <div class="project__bg" data-hpar="${n % 2 ? "-1" : "1"}">${media(p.fundo, { alt: p.titulo })}</div>
-      <div class="grid"><div class="project__col" data-fadeout>
+      <div class="project__bg" data-hpar="${n % 2 ? "-1" : "1"}"${v2 ? fundoV2(p) : ""}>${media(p.fundo, { alt: p.titulo })}</div>
+      <div class="grid"><div class="project__col"${v2 ? "" : " data-fadeout"}>
         ${p.categoria ? `<span class="project__tag fx fx-clip"${ed(`projetos.${i}.categoria`)}>${esc(p.categoria)}</span>` : ""}
         <h2 class="project__title fx fx-blur25"${ed(`projetos.${i}.titulo`)}>${esc(p.titulo)}</h2>
         <p class="project__desc fx fx-fade" data-delay="200"${ed(`projetos.${i}.resumo`)}>${esc(p.resumo)}</p>
-        ${(p.artigo?.blocos || []).length ? `<button type="button" class="link-arrow link-arrow--light project__more" data-popup="${esc(p.id)}" aria-haspopup="dialog"><span>leia mais</span><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#icon-play"/></svg></button>` : ""}
+        ${(p.artigo?.blocos || []).length ? `<button type="button" class="link-arrow link-arrow--light project__more${v2 ? ' fx fx-fade" data-delay="450' : ""}" data-popup="${esc(p.id)}" aria-haspopup="dialog"><span>leia mais</span><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#icon-play"/></svg></button>` : ""}
       </div></div>
     </section>`).join("\n");
   const DOTS = ps.map(([p]) => `    <a href="#${esc(p.id)}" data-target="${esc(p.id)}" aria-label="${esc(p.titulo)}">${SVG_DOT}</a>\n`).join("");
   const ARTIGOS = ps.filter(([p]) => (p.artigo?.blocos || []).length).map(([p, i]) => artigo(p, i, c.fixos || {})).join("\n");
-  return preencher(home, c, { PROJETOS, DOTS, ARTIGOS, HEAD: head, EDITOR: editor });
+  return preencher(v2 ? homeV2 : home, c, { PROJETOS, DOTS, ARTIGOS, HEAD: head, EDITOR: editor });
 }
 
 const temArtigo = (t) => (t.artigo?.blocos || []).length > 0;
 
-export function renderPortfolio(c, { head = "", editor = "" } = {}) {
+export function renderPortfolio(c, { head = "", editor = "", v2 = false } = {}) {
   const ts = visiveis(c.trabalhos);
   const TRABALHOS = ts.map(([t, i]) => {
     const v = ehVideo(t.video)
@@ -143,5 +153,5 @@ export function renderPortfolio(c, { head = "", editor = "" } = {}) {
   }).join("\n");
   const ARTIGOS = ts.filter(([t]) => temArtigo(t)).map(([t, i]) => artigoTrabalho(t, i, c.fixos || {})).join("\n");
   const MENU = ts.map(([t]) => `    <a href="#${esc(t.id)}" data-target="${esc(t.id)}"><span>${esc(t.menu || t.cliente)}</span><i></i></a>\n`).join("");
-  return preencher(portfolio, c, { TRABALHOS, MENU, ARTIGOS, HEAD: head, EDITOR: editor });
+  return preencher(v2 ? portfolioV2 : portfolio, c, { TRABALHOS, MENU, ARTIGOS, HEAD: head, EDITOR: editor });
 }

@@ -185,13 +185,14 @@ function trocarUrls(c, mapa) {
 }
 
 // ---------------- páginas ----------------
-async function pagina(req, env, qual) {
+async function pagina(req, env, qual, v2 = false) {
   const c = await lerConteudo(env);
   const u = await quemEsta(req, env);
   const extra = u ? {
     head: `  <link rel="stylesheet" href="/assets/css/editar.css?v=${VERSAO_ASSETS}">`,
     editor: `<script>window.LAKE=${JSON.stringify({ nome: u.nome, papel: u.papel, versao: c._versao })}</script>\n<script src="/assets/js/editar.js?v=${VERSAO_ASSETS}" defer></script>`,
   } : {};
+  extra.v2 = v2;
   const html = qual === "home" ? renderHome(c, extra) : renderPortfolio(c, extra);
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" } });
 }
@@ -361,12 +362,17 @@ export default {
     const url = new URL(req.url);
     const p = url.pathname;
     try {
-      if ((p.startsWith("/api/") && p !== "/api/status") || p === "/" || p.startsWith("/portfolio")) await garantirBanco(env);
+      if ((p.startsWith("/api/") && p !== "/api/status") || p === "/" || p.startsWith("/portfolio") || p.startsWith("/v2")) await garantirBanco(env);
       if (p.startsWith("/api/")) return await api(req, env, url);
       if (p.startsWith("/media/")) return await servirMidia(req, env, decodeURIComponent(p.slice(7)));
       if (p === "/" || p === "/index.html") return await pagina(req, env, "home");
       if (p === "/portfolio/" || p === "/portfolio/index.html") return await pagina(req, env, "portfolio");
       if (p === "/portfolio") return Response.redirect(`${url.origin}/portfolio/`, 301);
+      // v2: versão com os ajustes do cliente (06/12/2026), para comparar com a atual
+      if (p === "/v2/" || p === "/v2/index.html") return await pagina(req, env, "home", true);
+      if (p === "/v2/portfolio/" || p === "/v2/portfolio/index.html") return await pagina(req, env, "portfolio", true);
+      if (p === "/v2") return Response.redirect(`${url.origin}/v2/`, 301);
+      if (p === "/v2/portfolio") return Response.redirect(`${url.origin}/v2/portfolio/`, 301);
       if (p === "/gestao" || p === "/admin" || p === "/admin/" || p === "/adm") return Response.redirect(`${url.origin}/gestao/`, 302);
       return env.ASSETS ? env.ASSETS.fetch(req) : new Response("Não encontrado", { status: 404 });
     } catch (e) {

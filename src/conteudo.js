@@ -81,6 +81,9 @@ export function validar(novo, atual) {
   const projetos = idsUnicos((Array.isArray(novo?.projetos) ? novo.projetos : atual.projetos).slice(0, 40).map((p) => ({
     id: p.id, publicado: p.publicado !== false,
     categoria: txt(p.categoria, 40), titulo: txt(p.titulo, 160) || "Sem título", resumo: txt(p.resumo, 400), fundo: url(p.fundo),
+    // enquadramento da imagem (ponto de foco, em %) e escurecimento (0–70%), usados na v2
+    ...(p.foco && Number.isFinite(+p.foco.x) && Number.isFinite(+p.foco.y) ? { foco: { x: Math.min(100, Math.max(0, Math.round(+p.foco.x))), y: Math.min(100, Math.max(0, Math.round(+p.foco.y))) } } : {}),
+    ...(Number(p.escurecer) > 0 ? { escurecer: Math.min(70, Math.round(Number(p.escurecer))) } : {}),
     artigo: { titulo: txt(p.artigo?.titulo, 200), subtitulo: txt(p.artigo?.subtitulo, 300), blocos: (p.artigo?.blocos || []).slice(0, 60).map(bloco).filter(Boolean) },
   })), "titulo");
   const trabalhos = idsUnicos((Array.isArray(novo?.trabalhos) ? novo.trabalhos : atual.trabalhos).slice(0, 60).map((t) => ({

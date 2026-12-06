@@ -220,3 +220,25 @@ textarea { min-height: 80px; resize: vertical; }
   .publicar p { flex-basis: 100%; }
   .midia-campo { flex-wrap: wrap; }
 }
+
+/* enquadramento da foto do projeto (v2) */
+.enq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.enq__previas { display: flex; gap: 14px; align-items: flex-end; }
+.enq__previas figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.enq__previas figure:first-child { flex: 1; }
+.enq__previas figcaption { font-size: 12px; color: #777; text-align: center; }
+.enq__tela { position: relative; overflow: hidden; border-radius: 8px; background: #6c8e93; }
+.enq__tela--pc { aspect-ratio: 16 / 8.5; }
+.enq__tela--cel { width: 92px; aspect-ratio: 9 / 18; border-radius: 12px; }
+.enq__tela img, .enq__tela video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.enq__esc { position: absolute; inset: 0; background: #000; }
+.enq__txt { position: absolute; left: 9%; top: 12%; width: 34%; display: flex; flex-direction: column; gap: 5px; }
+.enq__tela--cel .enq__txt { top: auto; bottom: 14%; left: 10%; width: 70%; }
+.enq__txt i { width: 30%; height: 6px; background: #fafafa; }
+.enq__txt b { height: 9px; background: rgba(250,250,250,.95); }
+.enq__txt b + b { width: 70%; }
+.enq__txt em { width: 85%; height: 5px; margin-top: 3px; background: rgba(250,250,250,.75); }
+.enq__vazio { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 12px; }
+.enq input[type=range] { width: 100%; accent-color: #7e9d98; }
+.enq output { font-weight: 400; color: #777; }
+@media (max-width: 760px) { .enq { grid-template-columns: 1fr; } }

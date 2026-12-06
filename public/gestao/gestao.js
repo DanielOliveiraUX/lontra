@@ -404,6 +404,7 @@
       h("div", { class: "previa__txt" }, p.categoria ? h("span", { class: "previa__tag" }, p.categoria) : null, h("div", { class: "previa__tit" }, p.titulo), h("div", { class: "previa__res" }, p.resumo)),
       h("span", { class: "previa__selo" }, "Prévia na Home"));
     pintarPrevia();
+    const { caixa: enq, pintar: pintarEnq } = campoEnquadramento(p);
     alvo.append(
       h("section", { class: "cartao" }, h("h2", {}, "Na página inicial"), h("p", { class: "dica" }, "O que aparece na tela do projeto, antes de clicar em \"leia mais\"."),
         previa,
@@ -413,12 +414,48 @@
             campoTexto("Categoria", p, "categoria", { exemplo: "#film", dica: "A etiqueta branca acima do título.", max: 40, aoMudar: pintarPrevia }),
             campoTexto("Título", p, "titulo", { max: 160, aoMudar: pintarPrevia })),
           campoTexto("Frase de chamada", p, "resumo", { longo: true, max: 400, dica: "Uma ou duas linhas abaixo do título.", aoMudar: pintarPrevia }),
-          campoMidia("Imagem de fundo", p, "fundo", { tipo: "imagem", dica: "Foto horizontal grande, de preferência 2400 × 940 px.", aoMudar: pintarPrevia }))),
+          campoMidia("Imagem de fundo", p, "fundo", { tipo: "imagem", dica: "Foto horizontal grande, de preferência 2400 × 940 px.", aoMudar: () => { pintarPrevia(); pintarEnq(); } }))),
+      h("section", { class: "cartao" }, h("h2", {}, "Enquadramento da imagem"),
+        h("p", { class: "dica" }, "Se o texto branco sumir em alguma parte clara da foto, mova a imagem ou escureça um pouco o fundo. As duas prévias mostram como fica no computador e no celular."),
+        enq),
       h("section", { class: "cartao" }, h("h2", {}, "Artigo do \"leia mais\""),
         h("p", { class: "dica" }, "Monte o artigo empilhando blocos de texto, fotos e vídeos. Se não tiver nenhum bloco, o botão \"leia mais\" não aparece."),
         h("div", { class: "pilha" },
           h("div", { class: "grade2" }, campoTexto("Título do artigo", p.artigo, "titulo", { max: 200 }), campoTexto("Subtítulo do artigo", p.artigo, "subtitulo", { max: 300 })),
           editorBlocos(p.artigo))));
+  }
+
+  // enquadramento da foto de um projeto (ponto de foco em %) + escurecimento, com prévias de computador e celular
+  function campoEnquadramento(p) {
+    const caixa = h("div", { class: "enq" });
+    const foco = () => p.foco || { x: 50, y: 50 };
+    const pc = h("div", { class: "enq__tela enq__tela--pc" }), cel = h("div", { class: "enq__tela enq__tela--cel" });
+    const pintar = () => [pc, cel].forEach((tela) => {
+      tela.replaceChildren();
+      if (!p.fundo) { tela.append(h("span", { class: "enq__vazio" }, "Sem imagem")); return; }
+      const m = miniatura(p.fundo); m.style.objectPosition = foco().x + "% " + foco().y + "%";
+      tela.append(m, h("span", { class: "enq__esc", style: { opacity: String((p.escurecer || 0) / 100) } }),
+        h("span", { class: "enq__txt" }, h("i"), h("b"), h("b"), h("em")));
+    });
+    const faixa = (rot, min, max, ler, gravar, sufixo) => {
+      const i = h("input", { type: "range", min, max, step: 1 });
+      const val = h("output", {});
+      const mostrar = () => { i.value = ler(); val.textContent = sufixo(i.value); };
+      i.addEventListener("input", () => { gravar(Number(i.value)); val.textContent = sufixo(i.value); mudou(); pintar(); });
+      mostrar();
+      return { el: h("label", { class: "campo" }, h("span", {}, rot, " ", val), i), mostrar };
+    };
+    const lado = (v) => (v < 35 ? "mais à esquerda" : v > 65 ? "mais à direita" : "centro") + " (" + v + "%)";
+    const alto = (v) => (v < 35 ? "mais para cima" : v > 65 ? "mais para baixo" : "centro") + " (" + v + "%)";
+    const fx = faixa("Posição na horizontal:", 0, 100, () => foco().x, (v) => { p.foco = { x: v, y: foco().y }; }, lado);
+    const fy = faixa("Posição na vertical:", 0, 100, () => foco().y, (v) => { p.foco = { x: foco().x, y: v }; }, alto);
+    const fe = faixa("Escurecer o fundo:", 0, 70, () => p.escurecer || 0, (v) => { if (v > 0) p.escurecer = v; else delete p.escurecer; }, (v) => (Number(v) ? v + "%" : "nada"));
+    const padrao = h("button", { type: "button", class: "btn btn--sm", onclick: () => { delete p.foco; delete p.escurecer; [fx, fy, fe].forEach((f) => f.mostrar()); mudou(); pintar(); } }, "Voltar ao padrão");
+    caixa.append(h("div", { class: "enq__previas" }, h("figure", {}, pc, h("figcaption", {}, "Computador")), h("figure", {}, cel, h("figcaption", {}, "Celular"))),
+      h("div", { class: "pilha" }, fx.el, fy.el, fe.el, h("div", {}, padrao),
+        h("small", { class: "dica" }, "Vale para a versão nova do site (/v2).")));
+    pintar();
+    return { caixa, pintar };
   }
 
   // desenhos simples para cada tipo de bloco
