@@ -12,7 +12,12 @@
   <link rel="stylesheet" href="/assets/v2/base.css?v={{v}}">
   <link rel="stylesheet" href="/assets/v2/mobile.css?v={{v}}">
   <link rel="stylesheet" href="/assets/v2/ajustes.css?v={{v}}">
-  <script>if (matchMedia("(hover: none) and (pointer: coarse)").matches) document.documentElement.classList.add("toque");</script>
+  <script>/* iPhone: no Safari a página ocupa a tela inteira (viewport-fit=cover). O Chrome do iPhone reserva por conta
+     própria a faixa da câmera quando o celular está deitado (fora da página) — nele fica o modo normal, sem
+     deslocamento, e as faixas recebem a cor da tela que está aparecendo (main.js). */
+  (function(){var ua=navigator.userAgent,ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(ios&&/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Instagram|FBAN|FBAV|Line\//.test(ua)){document.querySelector('meta[name=viewport]').setAttribute("content","width=device-width, initial-scale=1");document.documentElement.classList.add("ios-app");}})();
+  if (matchMedia("(hover: none) and (pointer: coarse)").matches) document.documentElement.classList.add("toque");</script>
 <!--@HEAD-->
 </head>
 <body class="page-portfolio">
