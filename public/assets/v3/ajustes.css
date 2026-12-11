@@ -291,3 +291,19 @@ html.toque { scroll-snap-type: none; }
   .page-portfolio .work { --H: calc(var(--tela, 100svh) - 92px - 28px); height: calc(var(--tela, 100svh) - 92px); }
   .btn-portfolio { right: max(20px, calc(env(safe-area-inset-right) + 12px)); bottom: max(16px, env(safe-area-inset-bottom)); }
 }
+
+/* Portfolio: o último trabalho divide a tela com um rodapé bem baixo — o vídeo fica centralizado e inteiro */
+.page-portfolio .strip { height: 64px; }
+.page-portfolio .strip .wave--top { height: 30px; }
+@media (min-width: 980px) {
+  .page-portfolio .work:has(+ .strip) { height: calc(100vh - 180px - 62px); }
+}
+@media (max-width: 979px) {
+  .page-portfolio .strip, .page-portfolio .strip__flower { height: 44px; }
+  .page-portfolio .strip .wave--top { height: 18px; }
+  .page-portfolio .work:has(+ .strip) { --H: min(calc(var(--tela, 100svh) - 104px - 42px - 100px), 118vw); height: calc(var(--tela, 100svh) - 104px - 42px); }
+}
+@media (max-width: 979px) and (orientation: landscape) {
+  .page-portfolio .strip, .page-portfolio .strip__flower { height: 34px; }
+  .page-portfolio .work:has(+ .strip) { --H: calc(var(--tela, 100svh) - 92px - 32px - 20px); height: calc(var(--tela, 100svh) - 92px - 32px); }
+}
