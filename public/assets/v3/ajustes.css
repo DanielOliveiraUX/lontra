@@ -1,0 +1,293 @@
+/* ================================================================
+   Lake v2 — ajustes pedidos pelo cliente (Notion "Considerações Site Lake", 06/12/2026).
+   Carregado depois de base.css e mobile.css; só vale nas páginas /v2.
+   ================================================================ */
+
+/* ---------- Geral ---------- */
+/* Textos e vídeos não podem ser selecionados nem arrastados (o lápis da gestão continua funcionando) */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+img, video, svg { -webkit-user-drag: none; }
+.fixed-bg, .vid, .project__bg, .hero__beach, .strip__flower, .phero__flower, .wave { pointer-events: none; }
+[contenteditable="true"], .ed-barra, .ed-barra * { -webkit-user-select: text; user-select: text; }
+
+/* Vídeos de fundo: nunca mostram o botão de play do navegador (Chrome novo no celular) */
+.fixed-bg video::-webkit-media-controls, .vid video::-webkit-media-controls,
+.project__bg video::-webkit-media-controls, .work__media video::-webkit-media-controls,
+.fixed-bg video::-webkit-media-controls-start-playback-button, .vid video::-webkit-media-controls-start-playback-button,
+.project__bg video::-webkit-media-controls-start-playback-button, .work__media video::-webkit-media-controls-start-playback-button,
+.fixed-bg video::-webkit-media-controls-overlay-play-button, .vid video::-webkit-media-controls-overlay-play-button,
+.work__media video::-webkit-media-controls-overlay-play-button {
+  display: none !important; -webkit-appearance: none; opacity: 0 !important;
+}
+
+/* "leia mais": o sublinhado se desenha da esquerda para a direita no hover */
+.project__more span { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; padding-bottom: 2px;
+  transition: background-size .45s cubic-bezier(.22,.61,.36,1); }
+.project__more:hover span, .project__more:focus-visible span { background-size: 100% 1px; }
+@media (hover: none) { .project__more span { background-size: 0 1px !important; } }
+/* Links com seta: sem sublinhado no hover */
+.link-arrow:hover span, .link-arrow:focus-visible span { text-decoration: none; }
+/* "veja o portfolio": a bolinha começa apontando para baixo e gira virando um play, como no "leia mais" */
+.link-arrow--gira svg { transform: rotate(90deg); transition: transform .22s cubic-bezier(.34,1.7,.6,1); }
+.link-arrow--gira:hover svg, .link-arrow--gira:focus-visible svg { transform: rotate(2deg) scale(1.2); }
+
+/* Faixa de hashtags: distância e velocidade calculadas no main.js (uma cópia por vez, sem buraco) */
+.marquee__track { animation: marquee-v2 var(--mq-dur, 20s) linear infinite; will-change: transform; backface-visibility: hidden; }
+@keyframes marquee-v2 { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--mq-dist, -50%), 0, 0); } }
+
+/* ---------- Animações: mais cadência na entrada, saída ao contrário e mais rápida ---------- */
+.fx { transition-timing-function: cubic-bezier(.22,.61,.36,1); }
+.fx-fade { transition-duration: 1.6s; }
+.fx-blur6 { transition-duration: 1.8s; }
+.fx-blur25 { transition-duration: 1.7s; }
+.fx-clip { transition-duration: 1.4s; }
+.fx-reveal-up { transition-duration: 1.5s; }
+.fx-wipe { transition-duration: 1.8s; }
+.fx-logo { opacity: 0; filter: blur(10px); transform: scale(.94); transition-duration: 1.9s; }
+.fx-logo.is-in { transform: none; }
+.fx:not(.is-in) { transition-duration: .6s; transition-timing-function: cubic-bezier(.55,.06,.68,.19); }
+@media (prefers-reduced-motion: reduce) { .fx-logo { transform: none !important; } }
+
+/* ---------- Topo ---------- */
+.hero__logo { transform-origin: 50% 50%; }
+
+/* ---------- Sobre ---------- */
+.about__tela { display: contents; }
+.about__lake img { display: block; width: 100%; height: 100%; object-fit: contain; filter: brightness(0) invert(.35); } /* logo da Lake na cor do texto */
+@media (min-width: 980px) {
+  .about__tela > * { position: absolute; z-index: 2; }
+  /* assinatura com as proporções do Wix: o logo ocupa o lugar do "Lake." (34px) e o slogan vem logo abaixo */
+  .about__lake { width: 96px; height: 31px; font-size: 0; letter-spacing: 0; margin-left: 0; }
+  .about__shop { line-height: 37.4px; }
+}
+
+/* ---------- Projetos ---------- */
+/* enquadramento da imagem e escurecimento escolhidos na gestão */
+.project__bg[style*="--fx"] img, .project__bg[style*="--fx"] video { object-position: var(--fx) var(--fy); }
+.project__bg::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #000; opacity: var(--esc, 0); pointer-events: none; }
+
+/* ---------- Desktop: cada tela preenche a janela inteira ---------- */
+@media (min-width: 980px) {
+  .hero, .about, .project, .project--short { height: 100vh; }
+  /* última tela = contato + rodapé de água (a rolagem termina com o rodapé embaixo) */
+  .contact { height: calc(100vh - 209px); }  /* 211px do rodapé − 2px de sobreposição */
+  /* projetos: o texto fica preso ao topo da imagem, com a mesma distância do Wix */
+  .project .grid { top: 0; transform: scale(var(--fit, 1)); transform-origin: 50% 0; }
+  .project--short .project__col { top: 0; }
+}
+/* linha fina entre o contato e o rodapé: as duas peças se sobrepõem 2px */
+.strip { margin-top: -2px; }
+.wave--top { top: -1px; }
+.hero .wave--bottom { bottom: -1px; }
+
+/* ---------- Portfolio (desktop): cabeçalho fixo que encolhe; trabalhos rolam no fundo branco ---------- */
+.page-portfolio .phero { --k: 0; position: fixed; z-index: 15; top: 0; left: 0; right: 0; height: calc(401px - 221px * var(--k)); }
+.phero-espaco { height: 401px; }
+.page-portfolio .phero__flower { top: auto; bottom: 0; }
+.page-portfolio .phero .wave { z-index: 3; height: 100px; bottom: -1px; } /* altura fixa: a onda não se deforma quando o cabeçalho encolhe */
+.page-portfolio .phero .grid { z-index: 4; }
+.page-portfolio .phero__logo { transform-origin: 0 0; transform: translateY(calc(-112px * var(--k))) scale(calc(1 - .25 * var(--k))); }
+.page-portfolio .marquee { z-index: 4; opacity: calc(1 - var(--k) * 2.2); } /* a faixa some quando o cabeçalho encolhe, para não encostar no logo */
+@media (min-width: 980px) {
+  .page-portfolio .work { --h: 980px; height: calc(100vh - 180px); }
+  .page-portfolio .work .grid { top: 50%; bottom: auto; height: 980px; transform: translateY(-50%) scale(var(--fit, 1)); }
+  /* vídeo maior, como no Wix atualizado: o "LG" fica dentro do quadro do vídeo */
+  .work__media { left: -238px; top: 45px; width: 1363px; height: 766px; }
+  .work__tags { left: 750px; }
+}
+
+/* ================================================================
+   Toque (celular, tablet): o navegador encaixa as telas
+   ================================================================ */
+html.toque { scroll-snap-type: y mandatory; }
+html.toque [data-snap] { scroll-snap-align: start; scroll-snap-stop: always; }
+
+/* ================================================================
+   Celular (até 979px, em pé ou deitado)
+   Cada tela tem exatamente a altura da tela do aparelho (100lvh = 100vh do celular,
+   que não muda quando a barra do navegador aparece ou some).
+   ================================================================ */
+@media (max-width: 979px) {
+  .hero, .project, .project--short { height: 100vh; height: 100lvh; min-height: 0; }
+  .about__tela { height: 100vh; height: 100lvh; min-height: 0; }
+
+  /* Topo: logo menor, mais respiro até o slogan, e slogan numa linha só */
+  .hero .grid { gap: 40px; }
+  .hero__logo { width: 158px; height: 51px; }
+  .hero__tagline { white-space: nowrap; max-width: none; font-size: min(30px, 6.4vw); letter-spacing: .3px; }
+
+  /* Sobre em duas telas; os textos diminuem (--s, main.js) se não couberem */
+  .about { padding: 0; }
+  .about .grid { display: block; padding: 0; max-width: none; }
+  .about__tela { --s: 1; display: flex; flex-direction: column; justify-content: center; gap: calc(20px * var(--s));
+    position: relative; z-index: 2; max-width: 680px; margin: 0 auto; padding: 64px 24px 80px; box-sizing: border-box; }
+  .about__tela > * { position: relative !important; z-index: 2; top: auto !important; left: auto !important; width: auto; }
+  .about__lead { font-size: calc(min(27px, 7vw) * var(--s)); }
+  .about__tela .t-small { font-size: calc(min(16.5px, 4.3vw) * var(--s)); line-height: 1.62; }
+  .about__p4 { font-size: calc(min(23px, 6vw) * var(--s)); }
+  .about__lake { width: calc(124px * var(--s)); height: calc(40px * var(--s)); margin: 10px 0 0 !important; }
+  .about__shop { font-size: calc(min(28px, 7.2vw) * var(--s)); margin-top: -6px !important; }
+  .about .vid:nth-child(1) { top: 4% !important; }
+  .about .vid:nth-child(5) { top: 20% !important; }
+  .about .vid:nth-child(3) { top: 42% !important; }
+  .about .vid:nth-child(4) { top: 62% !important; }
+  .about .vid:nth-child(2) { top: 82% !important; }
+
+  /* Contato + rodapé = última tela */
+  .contact { height: calc(100vh - 150px); height: calc(100lvh - 150px); min-height: 0; padding: 32px 0; box-sizing: border-box;
+    display: flex; flex-direction: column; justify-content: center; }
+
+  /* ---------- Portfolio ---------- */
+  .page-portfolio .phero { position: sticky; top: 0; height: 104px; --k: 0; }
+  .phero-espaco { display: none; }
+  .page-portfolio .phero__flower { height: 104px; width: 1300px; margin-left: -650px; object-position: 50% 100%; }
+  .page-portfolio .phero__logo { width: 116px !important; height: 40px !important; transform: none; margin-top: 10px; }
+  .page-portfolio .phero .wave { height: 26px; }
+  .page-portfolio .marquee { top: 8px; font-size: 11px; }
+  html:has(.page-portfolio) { scroll-padding-top: 104px; }
+
+  /* cada trabalho numa tela: vídeo no centro, título e hashtags sobre as bordas do vídeo (como no desktop) */
+  .page-portfolio .work { --H: min(calc(100lvh - 104px - 120px), 118vw); --W: calc(var(--H) * .8);
+    height: calc(100vh - 104px); height: calc(100lvh - 104px); padding: 0; }
+  .page-portfolio .work .grid { position: relative; height: 100%; max-width: none; padding: 0; display: flex; align-items: center; justify-content: center; }
+  .page-portfolio .work__media { position: relative !important; order: 0; width: var(--W) !important; max-width: 86vw; height: var(--H); aspect-ratio: auto; margin: 0; }
+  .page-portfolio .work__media video, .page-portfolio .work__media img { object-fit: cover; }
+  .page-portfolio .work .work__title, .page-portfolio .work .work__sub {
+    position: absolute !important; z-index: 2; left: max(10px, calc(50% - min(var(--W), 86vw) / 2 - 18px)) !important; max-width: 74vw; margin: 0;
+    font-size: min(19px, 4.9vw); line-height: 1.55; letter-spacing: 1.6px; }
+  .page-portfolio .work .work__title { top: calc(50% - var(--H) / 2 + 18px) !important; }
+  .page-portfolio .work .work__sub { top: calc(50% - var(--H) / 2 + 18px + 2.2em) !important; }
+  .page-portfolio .work .work__tags { position: absolute !important; z-index: 2; top: auto !important; left: auto !important;
+    right: max(10px, calc(50% - min(var(--W), 86vw) / 2 - 18px)); bottom: calc(50% - var(--H) / 2 + 18px); margin: 0;
+    flex-direction: column; align-items: flex-end; gap: 6px; }
+  .page-portfolio .work .work__tag { font-size: min(14px, 3.7vw); }
+  .page-portfolio .pback { height: calc(100vh - 104px - 150px); height: calc(100lvh - 104px - 150px); display: flex; align-items: center; justify-content: center; }
+  .page-portfolio .pback__btn { position: static; margin: 0; }
+}
+
+/* ================================================================
+   Celular deitado: telas baixas e largas — tudo em colunas, tamanhos pela altura
+   ================================================================ */
+@media (max-width: 979px) and (orientation: landscape) {
+  /* Topo */
+  .hero .grid { gap: 5vh; }
+  .hero__logo { width: auto; height: 15vh; aspect-ratio: 3.06; }
+  .hero__tagline { font-size: min(30px, 7.2vh); }
+  .hero__down { display: none; }
+
+  /* Sobre: cada tela em duas colunas */
+  .about__tela { display: block; columns: 2; column-gap: 6vw; max-width: none; margin: 0;
+    padding: 9vh max(7vw, calc(env(safe-area-inset-right) + 20px)) 7vh max(7vw, calc(env(safe-area-inset-left) + 20px)); }
+  /* vídeos de fundo do Sobre menores, para não brigar com o texto */
+  .about .vid { width: 34% !important; }
+  .about__tela > * { break-inside: avoid; margin: 0 0 calc(3.2vh * var(--s)) !important; }
+  .about__lead { font-size: calc(min(26px, 6.4vh) * var(--s)); line-height: 1.25; }
+  .about__tela .t-small { font-size: calc(min(15px, 3.7vh) * var(--s)); line-height: 1.55; }
+  .about__p4 { font-size: calc(min(22px, 5.4vh) * var(--s)); line-height: 1.3; }
+  .about__lake { width: calc(26vh * var(--s)); height: calc(8.5vh * var(--s)); display: block; }
+  .about__shop { font-size: calc(min(26px, 6.4vh) * var(--s)); margin-top: 0 !important; }
+  .about__tela .link-arrow { display: inline-flex; }
+
+  /* Matérias: texto à esquerda, menor */
+  .project__col { max-width: none; margin: 0; justify-content: center; gap: 2.6vh;
+    padding: 8vh 46vw 8vh max(7vw, calc(env(safe-area-inset-left) + 20px)); }
+  .project__title { font-size: min(26px, 6.8vh) !important; line-height: 1.15 !important; }
+  .project__desc { font-size: min(15px, 3.8vh) !important; }
+
+  /* Contato: rodapé mais baixo, texto em duas colunas */
+  .strip { height: 70px; }
+  .strip .wave--top { height: 5.3vw; }
+  .contact { height: calc(100vh - 68px); height: calc(100lvh - 68px); padding: 6vh 0; }
+  /* contato: um bloco embaixo do outro */
+  .contact .grid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; max-width: 720px; margin: 0 auto; padding: 0 7vw; }
+  .contact .grid > *:not(.vid) { position: relative !important; top: auto !important; left: auto !important; font-size: min(16px, 4vh); line-height: 1.6; }
+  .contact__lead { font-size: min(24px, 6vh) !important; line-height: 1.25 !important; }
+
+  /* Portfolio: cabeçalho fino e vídeo horizontal */
+  /* cabeçalho: a onda guarda a proporção do desenho (não fica achatada na tela larga) */
+  .page-portfolio .phero, .page-portfolio .phero__flower { height: 92px; }
+  .page-portfolio .phero .grid { align-items: flex-start; padding-top: 10px; }
+  .page-portfolio .phero__logo { width: 84px !important; height: 29px !important; margin-top: 0; }
+  .page-portfolio .marquee { display: none; }
+  .page-portfolio .phero .wave { height: 5.3vw; } /* proporção natural do desenho da onda (1920 × 101) */
+  html:has(.page-portfolio) { scroll-padding-top: 92px; }
+  .page-portfolio .work { --H: calc(100lvh - 92px - 28px); --W: min(calc(var(--H) * 1.78), 78vw);
+    height: calc(100vh - 92px); height: calc(100lvh - 92px); }
+  .page-portfolio .work__media { width: var(--W) !important; max-width: 80vw; }
+  .page-portfolio .work .work__title, .page-portfolio .work .work__sub { font-size: min(18px, 4.6vh); left: max(10px, calc(50% - var(--W) / 2 - 18px)) !important; }
+  .page-portfolio .work .work__tags { right: max(10px, calc(50% - var(--W) / 2 - 18px)); }
+  .page-portfolio .work .work__tag { font-size: min(13px, 3.4vh); }
+  /* botão fixo "veja o portfolio" no canto direito */
+  .btn-portfolio { left: auto; right: max(20px, calc(env(safe-area-inset-right) + 12px)); margin-left: 0; bottom: max(16px, env(safe-area-inset-bottom)); }
+  .page-portfolio .pback { height: calc(100vh - 92px - 68px); height: calc(100lvh - 92px - 68px); }
+}
+
+/* Nada pode vazar para os lados (vídeos de fundo, flor do cabeçalho etc.): sem rolagem lateral no celular.
+   "clip" corta sem criar área de rolagem e não atrapalha o cabeçalho fixo (sticky) do Portfolio. */
+html, body { overflow-x: hidden; max-width: 100%; }
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
+body { position: relative; width: 100%; }
+html.toque { touch-action: pan-y pinch-zoom; }
+
+/* iPhone fora do Safari: a cor das faixas ao lado da câmera muda suavemente junto com a tela */
+html.ios-app, html.ios-app body { transition: background-color .5s ease; }
+
+/* ================================================================
+   v3 — ajustes de motion e mobile (10/12/2026)
+   ================================================================ */
+/* .fx-fica (logo e slogan do topo, faixa de hashtags): entram ao carregar e não saem mais (main.js) */
+
+/* Portfolio: título e subtítulo entram da esquerda para a direita (e saem recolhendo para a esquerda);
+   hashtags entram da direita para a esquerda (e saem recolhendo para a direita) */
+.fx-ltr { clip-path: inset(0 100% 0 0); }
+.fx-rtl { clip-path: inset(0 0 0 100%); }
+.fx-ltr.is-in, .fx-rtl.is-in { clip-path: inset(0); transition-duration: .85s; }
+.fx-ltr:not(.is-in), .fx-rtl:not(.is-in) { transition-duration: .5s; }
+.work__media.fx-fade.is-in { transition-duration: 1.2s; }
+.work__media.fx-fade:not(.is-in) { transition-duration: .55s; }
+
+/* Projetos da Home: título mais rápido; subtítulo mais lento, logo depois do título */
+.project__title.fx-blur25.is-in { transition-duration: 1s; }
+.project__desc.fx-fade.is-in { transition-duration: 2s; }
+
+/* Sobre: entrada por blocos (ORDEM_SOBRE no main.js), sem ficar lenta */
+.sobre-blocos .about .fx.is-in { transition-duration: 1.1s; }
+/* "veja o portfolio" do Sobre: giro mais suave */
+.link-arrow--gira svg { transition: transform .5s cubic-bezier(.3,1.25,.5,1); }
+.link-arrow--gira:hover svg, .link-arrow--gira:focus-visible svg { transform: rotate(2deg) scale(1.1); }
+.about .link-arrow { z-index: 30; touch-action: manipulation; -webkit-transform: translateZ(0); }
+
+/* Ondas do rodapé e do cabeçalho do Portfolio: deslocadas ~8% para a esquerda, ainda cobrindo a tela toda */
+.strip .wave--top, .page-portfolio .phero .wave { left: -8%; right: 0; }
+
+/* Projetos: vídeo de fundo cobre a tela inteira (sem tarja preta) e as telas se sobrepõem 1px */
+.project__bg video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.project__bg { top: -1px; bottom: -1px; }
+
+/* Toque: o encaixe agora é feito pelo main.js (deslizar suave), não pelo navegador */
+html.toque { scroll-snap-type: none; }
+
+@media (max-width: 979px) {
+  /* cada tela = altura visível do aparelho (--tela, medida no main.js), ondas incluídas */
+  .hero, .project, .project--short, .about__tela { height: var(--tela, 100svh); min-height: 0; }
+  .hero .grid { gap: 60px; }
+  .about__shop { margin-top: 4px !important; }
+  /* vídeos do Contato andam com a rolagem, como no desktop */
+  .contact .vid { transform: translate3d(0, var(--my, 0px), 0) !important; will-change: transform; }
+  .contact .vid__in video { transform: scale(1.12); }
+  /* rodapé mais baixo */
+  .strip, .strip__flower { height: 110px; }
+  .contact { height: calc(var(--tela, 100svh) - 108px); }
+  /* "veja o portfolio" igual ao desktop, no canto direito */
+  .btn-portfolio { --btn-raio: 3px; left: auto; right: 16px; margin-left: 0; width: 180px; height: 42px; border-radius: 3px;
+    bottom: max(20px, env(safe-area-inset-bottom)); background: rgba(232, 230, 230, .2); border: 1px solid var(--white);
+    backdrop-filter: none; -webkit-backdrop-filter: none; font-size: 16px; font-weight: 700; }
+  /* Portfolio */
+  .page-portfolio .work { --H: min(calc(var(--tela, 100svh) - 104px - 120px), 118vw); height: calc(var(--tela, 100svh) - 104px); }
+}
+@media (max-width: 979px) and (orientation: landscape) {
+  .strip { height: 70px; } .strip__flower { height: 150px; }
+  .contact { height: calc(var(--tela, 100svh) - 68px); }
+  .page-portfolio .work { --H: calc(var(--tela, 100svh) - 92px - 28px); height: calc(var(--tela, 100svh) - 92px); }
+  .btn-portfolio { right: max(20px, calc(env(safe-area-inset-right) + 12px)); bottom: max(16px, env(safe-area-inset-bottom)); }
+}

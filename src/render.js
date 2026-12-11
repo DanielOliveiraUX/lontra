@@ -3,8 +3,10 @@ import home from "./templates/home.html";
 import portfolio from "./templates/portfolio.html";
 import homeV2 from "./templates/home-v2.html";
 import portfolioV2 from "./templates/portfolio-v2.html";
+import homeV3 from "./templates/home-v3.html";
+import portfolioV3 from "./templates/portfolio-v3.html";
 
-export const VERSAO_ASSETS = "44";
+export const VERSAO_ASSETS = "45";
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const VIDEO = /\.(mp4|webm|mov|m4v)(\?|$)/i;
@@ -123,13 +125,13 @@ export function renderHome(c, { head = "", editor = "", v2 = false } = {}) {
       <div class="grid"><div class="project__col"${v2 ? "" : " data-fadeout"}>
         ${p.categoria ? `<span class="project__tag fx fx-clip"${ed(`projetos.${i}.categoria`)}>${esc(p.categoria)}</span>` : ""}
         <h2 class="project__title fx fx-blur25"${ed(`projetos.${i}.titulo`)}>${esc(p.titulo)}</h2>
-        <p class="project__desc fx fx-fade" data-delay="200"${ed(`projetos.${i}.resumo`)}>${esc(p.resumo)}</p>
+        <p class="project__desc fx fx-fade" data-delay="${v2 === 3 ? 520 : 200}"${ed(`projetos.${i}.resumo`)}>${esc(p.resumo)}</p>
         ${(p.artigo?.blocos || []).length ? `<button type="button" class="link-arrow link-arrow--light project__more${v2 ? ' fx fx-fade" data-delay="450' : ""}" data-popup="${esc(p.id)}" aria-haspopup="dialog"><span>leia mais</span><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#icon-play"/></svg></button>` : ""}
       </div></div>
     </section>`).join("\n");
   const DOTS = ps.map(([p]) => `    <a href="#${esc(p.id)}" data-target="${esc(p.id)}" aria-label="${esc(p.titulo)}">${SVG_DOT}</a>\n`).join("");
   const ARTIGOS = ps.filter(([p]) => (p.artigo?.blocos || []).length).map(([p, i]) => artigo(p, i, c.fixos || {})).join("\n");
-  return preencher(v2 ? homeV2 : home, c, { PROJETOS, DOTS, ARTIGOS, HEAD: head, EDITOR: editor });
+  return preencher(v2 === 3 ? homeV3 : v2 ? homeV2 : home, c, { PROJETOS, DOTS, ARTIGOS, HEAD: head, EDITOR: editor });
 }
 
 const temArtigo = (t) => (t.artigo?.blocos || []).length > 0;
@@ -141,17 +143,17 @@ export function renderPortfolio(c, { head = "", editor = "", v2 = false } = {}) 
       ? `<video data-lazyplay muted loop playsinline preload="none"${t.capa ? ` poster="${esc(t.capa)}"` : ""}><source src="${esc(t.video)}"></video>`
       : media(t.video, { alt: t.cliente });
     const tags = (t.hashtags || []).slice(0, 3).map((h, k) =>
-      `<span class="work__tag fx fx-fade" data-delay="${300 + k * 150}"><span${ed(`trabalhos.${i}.hashtags.${k}`)}>${esc(h)}</span></span>`).join("");
+      `<span class="work__tag fx ${v2 === 3 ? "fx-rtl" : "fx-fade"}" data-delay="${v2 === 3 ? 260 + k * 110 : 300 + k * 150}"><span${ed(`trabalhos.${i}.hashtags.${k}`)}>${esc(h)}</span></span>`).join("");
     return `    <section class="sec work${t.fonte === "arredondada" ? " work--round" : ""}" id="${esc(t.id)}">
       <div class="grid">
         <div class="work__media fx fx-fade"${temArtigo(t) ? ` data-popup="${esc(t.id)}" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Ver o case ${esc(t.cliente)}"` : ""}>${v}</div>
-        <h2 class="work__title fx fx-clip"><span${ed(`trabalhos.${i}.cliente`)}>${esc(t.cliente)}</span></h2>
-        ${t.projeto ? `<p class="work__sub fx fx-clip" data-delay="150"><span${ed(`trabalhos.${i}.projeto`)}>${esc(t.projeto)}</span></p>` : ""}
+        <h2 class="work__title fx ${v2 === 3 ? "fx-ltr" : "fx-clip"}"><span${ed(`trabalhos.${i}.cliente`)}>${esc(t.cliente)}</span></h2>
+        ${t.projeto ? `<p class="work__sub fx ${v2 === 3 ? "fx-ltr" : "fx-clip"}" data-delay="${v2 === 3 ? 130 : 150}"><span${ed(`trabalhos.${i}.projeto`)}>${esc(t.projeto)}</span></p>` : ""}
         <div class="work__tags">${tags}</div>
       </div>
     </section>`;
   }).join("\n");
   const ARTIGOS = ts.filter(([t]) => temArtigo(t)).map(([t, i]) => artigoTrabalho(t, i, c.fixos || {})).join("\n");
   const MENU = ts.map(([t]) => `    <a href="#${esc(t.id)}" data-target="${esc(t.id)}"><span>${esc(t.menu || t.cliente)}</span><i></i></a>\n`).join("");
-  return preencher(v2 ? portfolioV2 : portfolio, c, { TRABALHOS, MENU, ARTIGOS, HEAD: head, EDITOR: editor });
+  return preencher(v2 === 3 ? portfolioV3 : v2 ? portfolioV2 : portfolio, c, { TRABALHOS, MENU, ARTIGOS, HEAD: head, EDITOR: editor });
 }

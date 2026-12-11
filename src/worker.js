@@ -362,13 +362,18 @@ export default {
     const url = new URL(req.url);
     const p = url.pathname;
     try {
-      if ((p.startsWith("/api/") && p !== "/api/status") || p === "/" || p.startsWith("/portfolio") || p.startsWith("/v2")) await garantirBanco(env);
+      if ((p.startsWith("/api/") && p !== "/api/status") || p === "/" || p.startsWith("/portfolio") || p.startsWith("/v2") || p.startsWith("/v3")) await garantirBanco(env);
       if (p.startsWith("/api/")) return await api(req, env, url);
       if (p.startsWith("/media/")) return await servirMidia(req, env, decodeURIComponent(p.slice(7)));
       if (p === "/" || p === "/index.html") return await pagina(req, env, "home");
       if (p === "/portfolio/" || p === "/portfolio/index.html") return await pagina(req, env, "portfolio");
       if (p === "/portfolio") return Response.redirect(`${url.origin}/portfolio/`, 301);
       // v2: versão com os ajustes do cliente (06/12/2026), para comparar com a atual
+      // v3: ajustes de motion e mobile (10/12/2026)
+      if (p === "/v3/" || p === "/v3/index.html") return await pagina(req, env, "home", 3);
+      if (p === "/v3/portfolio/" || p === "/v3/portfolio/index.html") return await pagina(req, env, "portfolio", 3);
+      if (p === "/v3") return Response.redirect(`${url.origin}/v3/`, 301);
+      if (p === "/v3/portfolio") return Response.redirect(`${url.origin}/v3/portfolio/`, 301);
       if (p === "/v2/" || p === "/v2/index.html") return await pagina(req, env, "home", true);
       if (p === "/v2/portfolio/" || p === "/v2/portfolio/index.html") return await pagina(req, env, "portfolio", true);
       if (p === "/v2") return Response.redirect(`${url.origin}/v2/`, 301);
