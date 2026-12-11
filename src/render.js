@@ -6,7 +6,7 @@ import portfolioV2 from "./templates/portfolio-v2.html";
 import homeV3 from "./templates/home-v3.html";
 import portfolioV3 from "./templates/portfolio-v3.html";
 
-export const VERSAO_ASSETS = "46";
+export const VERSAO_ASSETS = "47";
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const VIDEO = /\.(mp4|webm|mov|m4v)(\?|$)/i;
