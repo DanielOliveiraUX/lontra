@@ -22,7 +22,7 @@
   "kv_namespaces": [
     { "binding": "MIDIA_KV" }
   ],
-  // cópia automática dos arquivos que ainda estiverem no Wix (src/independencia.js)
-  "triggers": { "crons": ["* * * * *"] },
+  // vigia de hora em hora: copia arquivos que ainda estiverem no Wix (src/independencia.js)
+  "triggers": { "crons": ["17 * * * *"] },
   "observability": { "enabled": true }
 }

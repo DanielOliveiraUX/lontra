@@ -27,7 +27,7 @@ Nada aqui pede cartão de crédito: D1, KV e Workers estão no plano grátis.
    Adicionar → tipo *Secret*, nome `SENHA_DESENVOLVEDOR`, valor = sua senha.
 3. Abrir `https://<endereço do worker>/gestao/`, entrar com login `daniel` e a senha do passo 2.
 4. Em **Acessos**, clicar em **Criar senha** para o cliente (login `lake`) e enviar a senha a ele.
-5. Esperar: o site copia sozinho os arquivos que ainda estiverem no Wix (`src/independencia.js`, a cada poucos minutos) e troca os endereços no fim. Acompanhe em `/api/status`.
+5. Esperar: o site copia sozinho os arquivos que ainda estiverem no Wix (`src/independencia.js`, de hora em hora; para ir mais rápido, use o cron "* * * * *" no wrangler.jsonc) e troca os endereços no fim. Acompanhe em `/api/status`.
 6. (Opcional) Ligar o domínio próprio em Worker → Configurações → Domínios e rotas.
 
 ## Quem entra
