@@ -98,12 +98,18 @@
 
   /* ---------------- Animações ligadas às telas ---------------- */
   var atual = -1;
-  function mostrar(t, extra) {
+  // Portfolio: as caixas de texto esperam a tela quase parar para entrar (em ms, somado ao data-delay de cada uma);
+  // o vídeo continua entrando junto com o movimento
+  var ATRASO_TEXTO = toque ? 780 : 620;
+  function mostrar(t, extra, soVisiveis) {
     t.timers.forEach(clearTimeout); t.timers = [];
     var blocos = t.tipo === "sobre" && ORDEM_SOBRE === "blocos";
     t.fx.forEach(function (el, n) {
       if (el.classList.contains("is-in")) return;
-      var d = (blocos ? n * 170 : Number(el.getAttribute("data-delay") || 0)) + (extra || 0);
+      var caixa = t.tipo === "trabalho" && !el.classList.contains("work__media");
+      if (soVisiveis && caixa && el.getBoundingClientRect().bottom > vh) return;   // ainda fora da janela: anima ao chegar nela
+      var espera = caixa ? ATRASO_TEXTO : 0;
+      var d = (blocos ? n * 170 : Number(el.getAttribute("data-delay") || 0)) + (extra || 0) + espera;
       t.timers.push(setTimeout(function () { el.classList.add("is-in"); }, reduce ? 0 : d));
     });
   }
@@ -130,7 +136,7 @@
     });
     pintarLaterais(telas[i]);
     mostrar(telas[i], extra);
-    if (ehPortfolio && i === 0 && telas[1]) mostrar(telas[1], extra);   // amostra do primeiro trabalho desde o início
+    if (ehPortfolio && i === 0 && telas[1]) mostrar(telas[1], extra, true);   // amostra do primeiro trabalho desde o início
     marcarPontos(i);
   }
 
@@ -350,7 +356,10 @@
     ajustaveis.forEach(function (sec) {
       var h = parseFloat(getComputedStyle(sec).getPropertyValue("--h"));
       if (!h || !desktopLargura()) { sec.style.removeProperty("--fit"); return; }
-      sec.style.setProperty("--fit", Math.min(1, sec.clientHeight / h).toFixed(4));
+      var fit = Math.min(1, sec.clientHeight / h);
+      // Portfolio: o vídeo e as caixas que vazam dele cabem sempre na largura da janela (765 = metade do conjunto)
+      if (sec.classList.contains("work")) fit = Math.min(fit, (window.innerWidth / 2 - 8) / 765);
+      sec.style.setProperty("--fit", fit.toFixed(4));
     });
   }
 

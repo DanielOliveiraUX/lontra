@@ -316,3 +316,28 @@ html.toque { scroll-snap-type: none; }
   .page-portfolio .work:has(+ .strip) { --H: calc(var(--tela, 100svh) - 92px - 68px - 16px); height: calc(var(--tela, 100svh) - 92px - 68px); }
 }
 .strip .wave--top { top: -3px; }
+
+/* ---------- Portfolio: caixas de texto vazando para fora do vídeo (17/12/2026) ----------
+   Mesma proporção em qualquer aparelho: tudo é calculado a partir do tamanho do vídeo (--VW × --VH).
+   --vaza = quanto as caixas saem do vídeo para os lados (2,67% da largura dele);
+   --borda = distância das caixas até o topo / a base do vídeo (4,3% da altura dele). */
+.page-portfolio .work { --VW: min(var(--W), 86vw); --VH: var(--H); --vaza: calc(var(--VW) * .0267); --borda: calc(var(--VH) * .043); }
+.page-portfolio .work .work__title, .page-portfolio .work .work__sub { left: calc(50% - var(--VW) / 2 - var(--vaza)) !important; }
+.page-portfolio .work .work__title { top: calc(50% - var(--VH) / 2 + var(--borda)) !important; }
+.page-portfolio .work .work__sub { top: calc(50% - var(--VH) / 2 + var(--borda) + 2.35em) !important; }
+.page-portfolio .work .work__tags { left: auto !important; right: calc(50% - var(--VW) / 2 - var(--vaza)); top: auto !important; bottom: calc(50% - var(--VH) / 2 + var(--borda)); }
+/* sem respiro à direita (nem o espaço depois da última letra): é a palavra que passa da borda, como no título */
+.page-portfolio .work .work__tag { letter-spacing: .15em; margin-right: -.15em; }
+.page-portfolio .work .work__tag span { padding: 0 0 0 6px; }
+@media (min-width: 980px) {
+  .page-portfolio .work { --VW: 1363px; --VH: 766px; }
+  /* no computador o vídeo não fica no centro do grid: as caixas partem da posição dele (left -238, top 45) */
+  .page-portfolio .work .work__title, .page-portfolio .work .work__sub { left: calc(-238px - var(--vaza)) !important; }
+  .page-portfolio .work .work__title { top: calc(45px + var(--borda)) !important; }
+  .page-portfolio .work .work__sub { top: calc(45px + var(--borda) + 2.35em) !important; }
+  .page-portfolio .work .work__tags { right: auto; left: calc(-238px + var(--VW) + var(--vaza) - 343px) !important;
+    bottom: calc(980px - 45px - var(--VH) + var(--borda)); }
+}
+@media (max-width: 979px) and (orientation: landscape) {
+  .page-portfolio .work { --VW: min(var(--W), 80vw); }
+}
