@@ -54,9 +54,9 @@
   .project__desc { font-size: 16px; line-height: 1.6; letter-spacing: .6px; max-width: 34ch; text-shadow: 0 1px 12px rgba(0,0,0,.3); }
   .project__more { margin-top: 6px; }
   /* enquadramento no celular: mostra o assunto da foto (que fica à direita nestas imagens) */
-  #prenuncio .project__bg img { object-position: 80% 50%; }
-  #passatempo .project__bg img { object-position: 64% 50%; }
-  #content .project__bg img { object-position: 70% 50%; }
+  #prenuncio .project__bg:not([style*="--fx"]) img { object-position: 80% 50%; }
+  #passatempo .project__bg:not([style*="--fx"]) img { object-position: 64% 50%; }
+  #content .project__bg:not([style*="--fx"]) img { object-position: 70% 50%; }
 
   /* ---------- Contato: os dois vídeos lavados ficam atrás do texto, como no desktop ---------- */
   .contact { padding: 168px 0 176px; overflow: hidden; }

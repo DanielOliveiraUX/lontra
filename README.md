@@ -58,3 +58,14 @@ responsivo de `public/assets/css/style.css` (bloco "Celular e tablet").
 - Fotos e vídeos: até ~950 MB no total (a gestão mostra o espaço usado e recusa envio acima disso).
 - Até 1.000 gravações por dia no KV: cada 8 MB enviados contam 1. Um vídeo de 40 MB = 5.
 - Envio de arquivo de até ~95 MB por vez.
+
+## Aprovação da v4
+
+- A versão em aprovação é a `/v4/`; é ela que a gestão abre e edita. `/`, `/v2/` e `/v3/` seguem no ar só para comparação.
+- **Aprovou:** `node scripts/consolidar-v4.mjs` torna a v4 o site principal e apaga as versões anteriores e o botão "atualizações". Não publica sozinho.
+- **Voltar atrás:** o ramo `backup-antes-do-painel-v4` guarda o código de antes das mudanças no painel (17/12/2026). O conteúdo volta pelo Histórico da gestão.
+
+## Backup e troca de servidor
+
+Na gestão, aba **Backup**: baixa um .zip com conteúdo, fotos e vídeos. Para levar o site a outra conta da Cloudflare, instale o
+projeto lá (seção "Ligar na Cloudflare"), entre como desenvolvedor e use **Backup → Restaurar**. Senhas não entram no backup.

@@ -84,6 +84,7 @@
     // mesmo campo em outro lugar da página (ex.: e-mail no texto e no link)
     document.querySelectorAll('[data-edit="' + caminho + '"]').forEach(function (o) { if (o !== t) o.innerHTML = t.innerHTML; });
     if (caminho === "textos.contato_email") { var a = t.closest("a"); if (a) a.href = "mailto:" + t.textContent.trim(); }
+    if (caminho === "textos.contato_telefone" && t.tagName === "A") t.href = "tel:" + t.textContent.replace(/[^\d+]/g, "");
     atualizar();
   }
 

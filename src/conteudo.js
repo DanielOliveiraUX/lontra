@@ -18,6 +18,18 @@ function completarCases(c) {
   for (const t of c.trabalhos || []) if (!t.artigo) t.artigo = structuredClone(MODELO_TRABALHO);
   return c;
 }
+// Dados gerais do site (v4): faixa de hashtags, logo e o que aparece no Google e ao compartilhar o link.
+export const SITE_PADRAO = {
+  hashtags: ["#storytelling", "#sounddesign", "#foley", "#soundtrack", "#voiceover", "#jingles", "#advertising", "#film"],
+  logo: "", imagem: "",
+  titulo_home: "Lake | Home", descricao_home: "Lake — a human sound craft shop. Trilhas, sound design, foley, jingles e voice over.",
+  titulo_portfolio: "Lake | Portfolio", descricao_portfolio: "Portfolio da Lake — trabalhos de trilha, sound design e jingles.",
+};
+function completarSite(c) {
+  c.site = { ...structuredClone(SITE_PADRAO), ...(c.site || {}) };
+  return c;
+}
+export const completar = (c) => completarSite(completarCases(completarFundos(c)));
 function completarFundos(c) {
   const f = c.fundos || {}, fx = c.fixos || {};
   c.fundos = Object.fromEntries(FUNDOS.map(([k, mv, mc]) => [k, f[k] ? { video: f[k].video || "", capa: f[k].capa || "" } : { video: fx[mv] || "", capa: fx[mc] || "" }]));
@@ -26,7 +38,7 @@ function completarFundos(c) {
 
 export async function lerConteudo(env) {
   const linha = env.DB ? await env.DB.prepare("SELECT id, json FROM versao ORDER BY id DESC LIMIT 1").first() : null;
-  return completarCases(completarFundos(linha ? { ...JSON.parse(linha.json), _versao: linha.id } : { ...structuredClone(semente), _versao: 0 }));
+  return completar((linha ? { ...JSON.parse(linha.json), _versao: linha.id } : { ...structuredClone(semente), _versao: 0 }));
 }
 
 const txt = (s, max = 400) => limparTexto(s).slice(0, max);
@@ -34,6 +46,20 @@ const url = (s) => {
   s = String(s ?? "").trim();
   return /^(https:\/\/|\/media\/)/.test(s) && !/["<>\s]/.test(s) ? s : "";
 };
+function siteLimpo(n, atual) {
+  const s = { ...atual, ...(n || {}) }, p = SITE_PADRAO;
+  const tags = (Array.isArray(s.hashtags) ? s.hashtags : []).map((x) => txt(x, 40)).filter(Boolean).slice(0, 20);
+  return {
+    hashtags: tags.length ? tags : p.hashtags, logo: url(s.logo), imagem: url(s.imagem),
+    titulo_home: txt(s.titulo_home, 80) || p.titulo_home, descricao_home: txt(s.descricao_home, 200) || p.descricao_home,
+    titulo_portfolio: txt(s.titulo_portfolio, 80) || p.titulo_portfolio, descricao_portfolio: txt(s.descricao_portfolio, 200) || p.descricao_portfolio,
+  };
+}
+// Restaurar um backup noutro servidor: aceita também os arquivos fixos (logo, flor, onda...), que a gestão não edita.
+export function validarBackup(novo, atual) {
+  const fixos = Object.fromEntries(Object.keys(atual.fixos).map((k) => [k, url(novo?.fixos?.[k]) || atual.fixos[k]]));
+  return validar(novo, { ...atual, fixos });
+}
 export const slug = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
   .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "item";
 
@@ -98,7 +124,7 @@ export function validar(novo, atual) {
     const n = novo?.fundos?.[k] ?? atual.fundos?.[k] ?? {};
     return [k, { video: url(n.video) || atual.fundos?.[k]?.video || "", capa: url(n.capa) }];
   }));
-  return { versao: 1, textos, fixos: atual.fixos, fundos, projetos, trabalhos };
+  return { versao: 1, textos, fixos: atual.fixos, site: siteLimpo(novo?.site, atual.site), fundos, projetos, trabalhos };
 }
 
 // Edição pelo lápis: troca um campo de texto pelo caminho (ex.: "projetos.2.titulo").

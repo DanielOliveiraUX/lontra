@@ -156,6 +156,10 @@ textarea { min-height: 80px; resize: vertical; }
 .midia-campo__acoes { display: flex; gap: 6px; flex-wrap: wrap; }
 
 /* biblioteca */
+.biblio__item { position: relative; border-radius: 10px; background: #fff; overflow: hidden; box-shadow: var(--sh); display: flex; flex-direction: column; }
+.biblio__item .nm { padding-bottom: 0; } .biblio__item .nm--tam { padding-top: 0; color: #777; }
+.biblio__uso { display: flex; align-items: center; min-height: 36px; margin: 6px 8px 8px; color: #4f7f78; font-weight: 700; }
+.biblio .biblio__item .btn { min-height: 36px; margin: 6px 8px 8px; padding: 0 12px; border: 1px solid currentColor; border-radius: 8px; box-shadow: none; text-align: center; }
 .biblio { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .biblio button { position: relative; padding: 0; border: 2px solid transparent; border-radius: 10px; background: #fff; overflow: hidden; cursor: pointer; text-align: left; box-shadow: var(--sh); }
 .biblio button:hover { border-color: var(--brand); }

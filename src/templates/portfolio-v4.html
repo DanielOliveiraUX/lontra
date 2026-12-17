@@ -3,8 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Lake | Portfolio</title>
-  <meta name="description" content="Portfolio da Lake — trabalhos de trilha, sound design e jingles.">
+  <title>{{s:titulo_portfolio}}</title>
+  <meta name="description" content="{{s:descricao_portfolio}}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lake">
+  <meta property="og:title" content="{{s:titulo_portfolio}}">
+  <meta property="og:description" content="{{s:descricao_portfolio}}">
+  <meta property="og:image" content="{{s:imagem}}">
+  <meta property="og:url" content="{{s:origem}}/v4/portfolio/">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono&family=Quicksand:wght@400;700&family=Varela+Round&display=swap" rel="stylesheet">
@@ -26,16 +33,16 @@
     <!-- Topo -->
     <section class="sec phero" id="topo">
       <div class="fixed-bg" aria-hidden="true">
-        <video autoplay muted loop playsinline poster="{{m:m1}}">
-          <source src="{{m:m2}}" type="video/mp4">
+        <video autoplay muted loop playsinline poster="{{f:topo.capa}}">
+          <source src="{{f:topo.video}}" type="video/mp4">
         </video>
       </div>
       <div class="marquee" aria-hidden="true">
-        <div class="marquee__track fx fx-fade fx-fica" data-delay="200"><span>#storytelling&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#sounddesign&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#foley&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#soundtrack&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#voiceover&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#jingles&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#advertising&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#film&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span>#storytelling&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#sounddesign&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#foley&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#soundtrack&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#voiceover&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#jingles&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#advertising&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#film&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></div>
+        <div class="marquee__track fx fx-fade fx-fica" data-delay="200">{{faixa}}</div>
       </div>
       <img class="phero__flower" src="{{m:m19}}" alt="" aria-hidden="true">
       <div class="grid">
-        <h1 class="phero__logo"><a href="/v4/"><img src="{{m:m20}}" alt="Lake — voltar à home"></a></h1>
+        <h1 class="phero__logo"><a href="/v4/"><img src="{{s:logo_portfolio}}" alt="Lake — voltar à home"></a></h1>
       </div>
       <div class="wave wave--bottom" aria-hidden="true"></div>
     </section>
@@ -48,8 +55,8 @@
     <!-- faixa final -->
     <section class="sec strip" aria-hidden="true">
       <div class="fixed-bg">
-        <video autoplay muted loop playsinline poster="{{m:m1}}">
-          <source src="{{m:m2}}" type="video/mp4">
+        <video autoplay muted loop playsinline poster="{{f:topo.capa}}">
+          <source src="{{f:topo.video}}" type="video/mp4">
         </video>
       </div>
       <div class="wave wave--top"></div>

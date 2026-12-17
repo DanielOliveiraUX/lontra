@@ -9,7 +9,7 @@ import homeV4 from "./templates/home-v4.html";
 import portfolioV4 from "./templates/portfolio-v4.html";
 import { htmlAtualizacoes } from "./atualizacoes.js";
 
-export const VERSAO_ASSETS = "51";
+export const VERSAO_ASSETS = "52";
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const VIDEO = /\.(mp4|webm|mov|m4v)(\?|$)/i;
@@ -100,8 +100,20 @@ function artigoTrabalho(t, i, fixos) {
   return caixaArtigo(t.id, cab, blocosHtml(t.artigo?.blocos, `${base}.artigo`, fixos, t.cliente));
 }
 
+// v4: dados gerais do site (hashtags, logo, títulos, imagem de compartilhamento)
+function doSite(c, origem) {
+  const s = c.site || {}, abs = (u) => (u && u.startsWith("/") ? origem + u : u);
+  const espaco = "&nbsp;".repeat(7);
+  const faixa = `<span>${(s.hashtags || []).map((t) => esc(t) + espaco).join("")}</span>`;
+  return { ...s, logo: s.logo || c.fixos?.m4, logo_portfolio: s.logo || c.fixos?.m20, faixa: faixa + faixa,
+    imagem: abs(s.imagem || c.fundos?.topo?.capa || c.fixos?.m1), origem, tel: String(c.textos?.contato_telefone || "").replace(/[^\d+]/g, "") };
+}
+
 function preencher(tpl, c, extra) {
+  const s = extra.site || {};
   return tpl
+    .replace("{{faixa}}", () => s.faixa ?? "")
+    .replace(/\{\{s:(\w+)\}\}/g, (_, k) => esc(s[k] ?? ""))
     .replace(/\{\{m:(\w+)\}\}/g, (_, k) => esc(c.fixos?.[k] ?? ""))
     .replace(/\{\{f:(\w+)\.(video|capa)\}\}/g, (_, k, q) => esc(c.fundos?.[k]?.[q] ?? ""))
     .replace(/\{\{t:(\w+)\}\}/g, (_, k) => esc(c.textos?.[k] ?? ""))
@@ -121,7 +133,7 @@ function fundoV2(p) {
   return foco || e ? ` style="${foco}--esc:${(e / 100).toFixed(2)}"` : "";
 }
 
-export function renderHome(c, { head = "", editor = "", v2 = false } = {}) {
+export function renderHome(c, { head = "", editor = "", v2 = false, origem = "" } = {}) {
   // v4: corrige a grafia "portifolio" que veio do Wix (o texto salvo na gestão é o mesmo das versões antigas)
   if (v2 === 4 && c.textos?.sobre_link) c = { ...c, textos: { ...c.textos, sobre_link: c.textos.sobre_link.replace(/portifolio/gi, "portfolio") } };
   const ps = visiveis(c.projetos);
@@ -136,12 +148,12 @@ export function renderHome(c, { head = "", editor = "", v2 = false } = {}) {
     </section>`).join("\n");
   const DOTS = ps.map(([p]) => `    <a href="#${esc(p.id)}" data-target="${esc(p.id)}" aria-label="${esc(p.titulo)}">${SVG_DOT}</a>\n`).join("");
   const ARTIGOS = ps.filter(([p]) => (p.artigo?.blocos || []).length).map(([p, i]) => artigo(p, i, c.fixos || {})).join("\n");
-  return preencher(v2 === 4 ? homeV4 : v2 === 3 ? homeV3 : v2 ? homeV2 : home, c, { PROJETOS, DOTS, ARTIGOS, HEAD: head, EDITOR: editor, ATUALIZACOES: v2 === 4 ? htmlAtualizacoes(VERSAO_ASSETS) : "" });
+  return preencher(v2 === 4 ? homeV4 : v2 === 3 ? homeV3 : v2 ? homeV2 : home, c, { site: v2 === 4 ? doSite(c, origem) : null, PROJETOS, DOTS, ARTIGOS, HEAD: head, EDITOR: editor, ATUALIZACOES: v2 === 4 ? htmlAtualizacoes(VERSAO_ASSETS) : "" });
 }
 
 const temArtigo = (t) => (t.artigo?.blocos || []).length > 0;
 
-export function renderPortfolio(c, { head = "", editor = "", v2 = false } = {}) {
+export function renderPortfolio(c, { head = "", editor = "", v2 = false, origem = "" } = {}) {
   const ts = visiveis(c.trabalhos);
   const TRABALHOS = ts.map(([t, i]) => {
     const v = ehVideo(t.video)
@@ -160,5 +172,5 @@ export function renderPortfolio(c, { head = "", editor = "", v2 = false } = {}) 
   }).join("\n");
   const ARTIGOS = ts.filter(([t]) => temArtigo(t)).map(([t, i]) => artigoTrabalho(t, i, c.fixos || {})).join("\n");
   const MENU = ts.map(([t]) => `    <a href="#${esc(t.id)}" data-target="${esc(t.id)}"><span>${esc(t.menu || t.cliente)}</span><i></i></a>\n`).join("");
-  return preencher(v2 === 4 ? portfolioV4 : v2 === 3 ? portfolioV3 : v2 ? portfolioV2 : portfolio, c, { TRABALHOS, MENU, ARTIGOS, HEAD: head, EDITOR: editor, ATUALIZACOES: v2 === 4 ? htmlAtualizacoes(VERSAO_ASSETS) : "" });
+  return preencher(v2 === 4 ? portfolioV4 : v2 === 3 ? portfolioV3 : v2 ? portfolioV2 : portfolio, c, { site: v2 === 4 ? doSite(c, origem) : null, TRABALHOS, MENU, ARTIGOS, HEAD: head, EDITOR: editor, ATUALIZACOES: v2 === 4 ? htmlAtualizacoes(VERSAO_ASSETS) : "" });
 }

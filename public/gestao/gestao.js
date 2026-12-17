@@ -2,6 +2,8 @@
 (function () {
   "use strict";
 
+  const SITE = "/v4/";   // página que o painel abre e edita (vira "/" quando a v4 for consolidada)
+
   // ---------- utilidades ----------
   const $app = document.getElementById("app");
   function h(tag, attrs, ...filhos) {
@@ -97,7 +99,7 @@
     const c = await api("conteudo");
     estado.publicado = c; estado.rascunho = clone(c);
     const hash = location.hash.replace("#", "");
-    if (["projetos", "portfolio", "textos", "fundos", "midia", "historico", "acessos"].includes(hash)) estado.aba = hash;
+    if (["projetos", "portfolio", "textos", "fundos", "midia", "site", "historico", "backup", "acessos"].includes(hash)) estado.aba = hash;
     desenhar();
   }
 
@@ -108,11 +110,24 @@
       if (await confirmar("Descartar alterações?", "Tudo o que você mudou desde a última publicação será desfeito.", "Descartar", true)) {
         estado.rascunho = clone(estado.publicado); estado.editando = null; desenhar(); avisar("Alterações descartadas.");
       } } }, "Descartar"),
+    h("button", { class: "btn", type: "button", onclick: () => verPrevia() }, "Ver prévia"),
     h("button", { class: "btn btn--pri", type: "button", onclick: () => publicar() }, "Publicar no site"));
   document.body.append(barra);
   function atualizarBarra() { barra.classList.toggle("visivel", !!alterado()); }
   // os campos chamam isto a cada tecla
   function mudou() { atualizarBarra(); }
+
+  // abre o site com as alterações, sem publicar (só quem está logado vê)
+  async function verPrevia() {
+    const aba = window.open("", "lake-previa");
+    const pagina = estado.aba === "portfolio" ? SITE + "portfolio/" : SITE;
+    const i = estado.editando?.indice, item = i != null ? estado.rascunho[estado.editando.tipo][i] : null;
+    try {
+      await api("previa", { method: "POST", body: { conteudo: estado.rascunho } });
+      const u = pagina + "?rascunho=1" + (item && item.id && item.publicado !== false ? "#" + item.id : "");
+      if (aba) { aba.location.href = "about:blank"; aba.location.href = u; } else avisar("Prévia pronta.", "ok", { href: u, texto: "Abrir ↗" });
+    } catch (e) { if (aba) aba.close(); avisar(e.message, "erro"); }
+  }
 
   async function publicar() {
     const botao = barra.querySelector(".btn--pri");
@@ -125,7 +140,7 @@
       estado.rascunho = clone(r.conteudo);
       if (ed) { const lista = estado.rascunho[ed.tipo]; if (!lista[ed.indice]) estado.editando = null; }
       desenhar();
-      avisar("Publicado! O site já está atualizado.", "ok", { href: "/", texto: "Ver o site ↗" });
+      avisar("Publicado! O site já está atualizado.", "ok", { href: SITE, texto: "Ver o site ↗" });
     } catch (e) { avisar(e.message, "erro"); }
     botao.disabled = false; botao.textContent = "Publicar no site";
   }
@@ -140,7 +155,9 @@
       ["textos", "✎", "Textos do site"],
       ["fundos", "≋", "Vídeos de fundo"],
       ["midia", "▣", "Fotos e vídeos"],
+      ["site", "◎", "Logo e Google"],
       ["historico", "↺", "Histórico"],
+      ["backup", "⇩", "Backup"],
     ];
     if (dev) abas.push(["acessos", "⚿", "Acessos"]);
     const menu = h("div", { class: "menu-usuario" },
@@ -154,7 +171,7 @@
       h("header", { class: "topo" },
         h("div", { class: "topo__marca" }, "Lake", h("small", {}, "gestão do site")),
         h("div", { class: "topo__esp" }),
-        h("a", { class: "btn btn--sm", href: "/", target: "_blank" }, "✎ ", h("span", { class: "so-largo" }, "Editar no "), "site ↗"),
+        h("a", { class: "btn btn--sm", href: SITE, target: "_blank" }, "✎ ", h("span", { class: "so-largo" }, "Editar no "), "site ↗"),
         menu),
       h("div", { class: "casca" },
         h("nav", { class: "lado", "aria-label": "Seções da gestão" },
@@ -163,7 +180,7 @@
             h("button", { type: "button", "aria-current": estado.aba === id ? "page" : null, onclick: () => { estado.aba = id; estado.editando = null; history.replaceState(null, "", "#" + id); desenhar(); scrollTo(0, 0); } },
               h("span", { class: "ic", "aria-hidden": "true" }, ic), nome)])),
         principal));
-    const telas = { projetos: telaProjetos, portfolio: telaPortfolio, textos: telaTextos, fundos: telaFundos, midia: telaMidia, historico: telaHistorico, acessos: telaAcessos };
+    const telas = { projetos: telaProjetos, portfolio: telaPortfolio, textos: telaTextos, fundos: telaFundos, midia: telaMidia, site: telaSite, historico: telaHistorico, backup: telaBackup, acessos: telaAcessos };
     telas[estado.aba](principal);
     atualizarBarra();
   }
@@ -273,6 +290,8 @@
       const urls = [];
       for (let i = 0; i < arquivos.length; i++) {
         const f = arquivos[i];
+        if (/\.hei[cf]$/i.test(f.name)) { avisar(`"${f.name}" está em HEIC, o formato do iPhone, que o site não abre. Salve como JPG e envie de novo.`, "erro"); continue; }
+        if (/\.mov$/i.test(f.name) && !(await confirmar("Enviar vídeo em .MOV?", `"${f.name}" pode não tocar em todos os navegadores. O ideal é converter para MP4 (H.264) antes de enviar.`, "Enviar assim mesmo"))) continue;
         if (f.size > 95e6) { avisar(`"${f.name}" passa de 95 MB. Reduza o vídeo e envie de novo.`, "erro"); continue; }
         texto.textContent = `Enviando ${i + 1} de ${arquivos.length}: ${f.name}`;
         try {
@@ -308,6 +327,21 @@
     zona.addEventListener("dragleave", () => zona.classList.remove("sobre"));
     zona.addEventListener("drop", (e) => { e.preventDefault(); zona.classList.remove("sobre"); ir(e.dataTransfer.files); });
     return zona;
+  }
+  async function apagarMidia(m, depois) {
+    if (JSON.stringify(estado.rascunho).includes(`"${m.url}"`)) { avisar("Este arquivo está em uso no site. Troque ou tire de lá antes de apagar.", "erro"); return; }
+    if (!(await confirmar("Apagar este arquivo?", `"${m.nome}" será apagado de vez e não dá para desfazer. Se uma versão antiga do Histórico usar este arquivo, ela ficará sem ele.`, "Apagar", true))) return;
+    try { await api("midia?chave=" + encodeURIComponent(m.chave), { method: "DELETE" }); avisar("Arquivo apagado.", "ok"); depois(); }
+    catch (e) { avisar(e.message, "erro"); }
+  }
+  // aba "Fotos e vídeos": mostra o que está em uso e deixa apagar o resto
+  function gradeGerenciar(itens, depois) {
+    if (!itens.length) return h("p", { class: "vazio" }, "Nenhum arquivo enviado ainda.");
+    return h("div", { class: "biblio" }, itens.map((m) => h("div", { class: "biblio__item", title: m.nome },
+      h("div", { class: "th" }, miniatura(m.url)),
+      h("span", { class: "tp" }, m.emUso ? "em uso" : "sem uso", /\.mov$/i.test(m.url) ? " · MOV" : ""),
+      h("span", { class: "nm" }, m.nome), h("span", { class: "nm nm--tam" }, tamanho(m.tamanho)),
+      m.emUso ? h("small", { class: "biblio__uso" }, "Está no site") : h("button", { class: "btn btn--sm btn--perigo", type: "button", "aria-label": "Apagar " + m.nome, onclick: () => apagarMidia(m, depois) }, "Apagar"))));
   }
   function gradeBiblioteca(itens, aoEscolher) {
     if (!itens.length) return h("p", { class: "vazio" }, "Nenhum arquivo enviado ainda.");
@@ -414,7 +448,7 @@
             campoTexto("Categoria", p, "categoria", { exemplo: "#film", dica: "A etiqueta branca acima do título.", max: 40, aoMudar: pintarPrevia }),
             campoTexto("Título", p, "titulo", { max: 160, aoMudar: pintarPrevia })),
           campoTexto("Frase de chamada", p, "resumo", { longo: true, max: 400, dica: "Uma ou duas linhas abaixo do título.", aoMudar: pintarPrevia }),
-          campoMidia("Imagem de fundo", p, "fundo", { tipo: "imagem", dica: "Foto horizontal grande, de preferência 2400 × 940 px.", aoMudar: () => { pintarPrevia(); pintarEnq(); } }))),
+          campoMidia("Imagem de fundo", p, "fundo", { tipo: "imagem", dica: "Foto horizontal grande, de preferência 2400 × 1350 px (16:9), sem tarjas pretas.", aoMudar: () => { pintarPrevia(); pintarEnq(); } }))),
       h("section", { class: "cartao" }, h("h2", {}, "Enquadramento da imagem"),
         h("p", { class: "dica" }, "Se o texto branco sumir em alguma parte clara da foto, mova a imagem ou escureça um pouco o fundo. As duas prévias mostram como fica no computador e no celular."),
         enq),
@@ -453,7 +487,7 @@
     const padrao = h("button", { type: "button", class: "btn btn--sm", onclick: () => { delete p.foco; delete p.escurecer; [fx, fy, fe].forEach((f) => f.mostrar()); mudou(); pintar(); } }, "Voltar ao padrão");
     caixa.append(h("div", { class: "enq__previas" }, h("figure", {}, pc, h("figcaption", {}, "Computador")), h("figure", {}, cel, h("figcaption", {}, "Celular"))),
       h("div", { class: "pilha" }, fx.el, fy.el, fe.el, h("div", {}, padrao),
-        h("small", { class: "dica" }, "Vale para a versão nova do site (/v2).")));
+        h("small", { class: "dica" }, "Atrás do texto já existe um escurecimento suave. Use \"Escurecer o fundo\" só se ainda faltar contraste.")));
     pintar();
     return { caixa, pintar };
   }
@@ -649,13 +683,13 @@
         campoTexto("Texto 2", tx, "sobre_texto2", { longo: true }),
         campoTexto("Texto 3 (coluna da direita, pequeno)", tx, "sobre_texto3", { longo: true }),
         campoTexto("Texto 4 (coluna da direita, grande)", tx, "sobre_texto4", { longo: true }),
-        h("div", { class: "grade2" }, campoTexto("Assinatura, linha 1", tx, "sobre_assinatura1"), campoRico("Assinatura, linha 2", tx, "sobre_assinatura2")),
+        campoRico("Assinatura (abaixo do logo)", tx, "sobre_assinatura2"),
         campoTexto("Texto do link para o portfolio", tx, "sobre_link")]),
       grupo("Contato", "O fim da página inicial.", [
-        campoRico("Chamada", tx, "contato_chamada", "As palavras em negrito ficam destacadas."),
-        h("div", { class: "grade3" }, campoTexto("Telefone", tx, "contato_telefone"), campoTexto("E-mail", tx, "contato_email"), campoTexto("Cidade", tx, "contato_cidade"))]),
+        campoRico("Chamada", tx, "contato_chamada", "Para ligar Instagram, LinkedIn ou Vimeo: selecione a palavra, clique em 🔗 e cole o endereço."),
+        h("div", { class: "grade3" }, campoTexto("Telefone", tx, "contato_telefone", { dica: "No celular, tocar no número faz a ligação. Comece com +55 e o DDD." }), campoTexto("E-mail", tx, "contato_email"), campoTexto("Cidade", tx, "contato_cidade"))]),
       grupo("Botões", "Textos dos botões e links fixos.", [
-        h("div", { class: "grade2" }, campoTexto("Botão fixo \"veja o portfolio\"", tx, "botao_portfolio"), campoTexto("Botão no fim do portfolio", tx, "voltar_home"))]));
+        campoTexto("Botão fixo \"veja o portfolio\"", tx, "botao_portfolio")]));
   }
 
   // ---------- vídeos de fundo da Home ----------
@@ -678,7 +712,7 @@
     alvo.append(
       h("div", { class: "cab" }, h("div", {}, h("h1", {}, "Vídeos de fundo"), h("p", {}, "Os vídeos que tocam atrás dos textos da página inicial. Troque qualquer um e clique em \"Publicar no site\"."))),
       h("div", { class: "dica-caixa" }, h("span", { "aria-hidden": "true" }, "💡"), h("span", {}, "Os vídeos ficam em loop, sem som, e por baixo de um véu claro. Prefira vídeos horizontais (16:9), com movimento suave e sem textos.")),
-      grupo("Topo", "O vídeo grande do início da página. Ele também aparece na faixa do fim da página.", [cartaoVideo("topo", "Vídeo do topo")]),
+      grupo("Topo", "O vídeo grande do início da página. Ele também aparece no fim da página e no cabeçalho do Portfolio.", [cartaoVideo("topo", "Vídeo do topo")]),
       grupo("Sobre", "Os cinco vídeos que se movem atrás do texto da seção Sobre, de cima para baixo na ordem em que aparecem no computador.", [
         cartaoVideo("sobre5", "Sobre · vídeo 1", "No alto, entre as duas colunas de texto."),
         cartaoVideo("sobre1", "Sobre · vídeo 2", "À esquerda, atrás do título."),
@@ -702,7 +736,7 @@
             h("b", {}, "Espaço usado: ", tamanho(e.usado), " de ", tamanho(e.limite), " (", pct, "%)"),
             h("div", { class: "progresso" }, h("i", { style: { width: pct + "%", background: pct > 85 ? "var(--danger)" : "" } })),
             h("small", { class: "dica" }, "Vídeos ocupam mais espaço. Reduzir para 720p antes de enviar economiza bastante.")),
-          gradeBiblioteca(itens, null));
+          gradeGerenciar(itens, () => montar(true)));
       }
       catch (e) { lista.replaceChildren(h("p", { class: "erro-msg" }, e.message)); }
     };
@@ -735,6 +769,109 @@
     } }, "Copiar mídia do Wix para a Cloudflare");
     return h("section", { class: "cartao", style: { marginTop: "24px" } }, h("h2", {}, "Só para o desenvolvedor: mídia do Wix"),
       h("p", { class: "dica" }, "Copia as fotos e vídeos que ainda vêm do Wix para o armazenamento do site e troca os endereços. Pode rodar mais de uma vez."), botao, status);
+  }
+
+  // ---------- logo, hashtags e Google ----------
+  function telaSite(alvo) {
+    const s = estado.rascunho.site;
+    const tags = { texto: s.hashtags.join("\n") };
+    const area = h("textarea", { rows: 8 }); area.value = tags.texto;
+    area.addEventListener("input", () => { s.hashtags = area.value.split("\n").map((x) => x.trim()).filter(Boolean); mudou(); });
+    const google = (titulo, kt, kd, dica) => h("section", { class: "cartao" }, h("h2", {}, titulo), h("p", { class: "dica" }, dica),
+      h("div", { class: "pilha" }, campoTexto("Título da aba", s, kt, { max: 80 }), campoTexto("Descrição", s, kd, { longo: true, max: 200, dica: "Uma ou duas frases. Aparece no Google e ao compartilhar o link." })));
+    alvo.append(
+      h("div", { class: "cab" }, h("div", {}, h("h1", {}, "Logo e Google"), h("p", {}, "O logo, a faixa de hashtags e como o site aparece no Google e nas redes."))),
+      h("section", { class: "cartao" }, h("h2", {}, "Logo"), h("p", { class: "dica" }, "Aparece no topo, na assinatura do Sobre e no Portfolio."),
+        campoMidia("Logo", s, "logo", { tipo: "imagem", opcional: true, dica: "PNG branco com fundo transparente, na horizontal. Sem nada escolhido, fica o logo original da Lake." })),
+      h("section", { class: "cartao" }, h("h2", {}, "Faixa de hashtags"), h("p", { class: "dica" }, "As palavras que correm no topo das duas páginas."),
+        h("label", { class: "campo" }, h("span", {}, "Uma por linha"), area)),
+      google("Página inicial", "titulo_home", "descricao_home", "Como a página inicial aparece fora do site."),
+      google("Portfolio", "titulo_portfolio", "descricao_portfolio", "Como a página Portfolio aparece fora do site."),
+      h("section", { class: "cartao" }, h("h2", {}, "Imagem de compartilhamento"), h("p", { class: "dica" }, "A imagem que acompanha o link no WhatsApp, LinkedIn e outras redes."),
+        campoMidia("Imagem", s, "imagem", { tipo: "imagem", opcional: true, dica: "1200 × 630 px, em JPG. Sem nada escolhido, usa a capa do vídeo do topo." })));
+  }
+
+  // ---------- backup ----------
+  // ZIP sem compressão (fotos e vídeos já são comprimidos): tudo é montado no navegador
+  const TAB_CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = (u8) => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = TAB_CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function criarZip() {
+    const partes = [], indice = []; let pos = 0; const te = new TextEncoder();
+    const num = (lista) => { const b = new DataView(new ArrayBuffer(lista.reduce((a, [t]) => a + t, 0))); let o = 0; for (const [t, v] of lista) { t === 2 ? b.setUint16(o, v, true) : b.setUint32(o, v, true); o += t; } return new Uint8Array(b.buffer); };
+    return {
+      juntar(nome, dados) {
+        const n = te.encode(nome), comum = [[2, 20], [2, 0x800], [2, 0], [2, 0], [2, 0x21], [4, crc32(dados)], [4, dados.length], [4, dados.length], [2, n.length], [2, 0]];
+        indice.push(num([[4, 0x02014b50], [2, 20], ...comum, [2, 0], [2, 0], [2, 0], [4, 0], [4, pos]]), n);
+        const cab = num([[4, 0x04034b50], ...comum]);
+        partes.push(new Blob([cab, n, dados])); pos += cab.length + n.length + dados.length;
+      },
+      fechar() { const t = indice.reduce((a, x) => a + x.length, 0), q = indice.length / 2; return new Blob([...partes, ...indice, num([[4, 0x06054b50], [2, 0], [2, 0], [2, q], [2, q], [4, t], [4, pos], [2, 0]])], { type: "application/zip" }); },
+    };
+  }
+  async function lerZip(arq) {
+    const ler = async (a, b) => new DataView(await arq.slice(a, b).arrayBuffer()), td = new TextDecoder();
+    const base = Math.max(0, arq.size - 22), f = await ler(base, arq.size);
+    if (arq.size < 22 || f.getUint32(0, true) !== 0x06054b50) throw new Error("Este arquivo não é um backup do site.");
+    const tam = f.getUint32(12, true), ini = f.getUint32(16, true), d = await ler(ini, ini + tam), itens = new Map();
+    for (let o = 0; o < tam;) {
+      const n = d.getUint16(o + 28, true), t = d.getUint32(o + 24, true), p = d.getUint32(o + 42, true);
+      const nome = td.decode(new Uint8Array(d.buffer, o + 46, n));
+      itens.set(nome, { p, t, n }); o += 46 + n + d.getUint16(o + 30, true) + d.getUint16(o + 32, true);
+    }
+    return { nomes: [...itens.keys()], pegar: (nome) => { const i = itens.get(nome); if (!i) return null; const a = i.p + 30 + i.n; return arq.slice(a, a + i.t); } };
+  }
+  function telaBackup(alvo) {
+    const barraP = h("i"), status = h("p", { class: "dica" }), prog = h("div", { class: "progresso", hidden: true }, barraP);
+    const andar = (f, t) => { prog.hidden = false; barraP.style.width = Math.round(f * 100) + "%"; status.textContent = t; };
+    const baixar = h("button", { class: "btn btn--pri", type: "button", onclick: async () => {
+      baixar.disabled = true;
+      try {
+        const conteudo = await api("conteudo"), itens = (await carregarMidia(true)), zip = criarZip(), te = new TextEncoder();
+        const fora = [...new Set(JSON.stringify(conteudo).match(/https:\/\/(?:static|video)\.wixstatic\.com\/[^"]+/g) || [])];
+        for (let i = 0; i < itens.length; i++) {
+          andar(i / (itens.length + 1), `Baixando ${i + 1} de ${itens.length}: ${itens[i].nome}`);
+          const r = await fetch(itens[i].url); if (!r.ok) throw new Error(`Não deu para baixar "${itens[i].nome}". Tente de novo.`);
+          const dados = new Uint8Array(await r.arrayBuffer());
+          if (dados.length !== itens[i].tamanho) throw new Error(`"${itens[i].nome}" veio incompleto. Tente de novo.`);
+          zip.juntar("midia/" + itens[i].chave, dados);
+        }
+        zip.juntar("conteudo.json", te.encode(JSON.stringify(conteudo, null, 1)));
+        zip.juntar("midia.json", te.encode(JSON.stringify(itens.map(({ chave, nome, tipo, tamanho }) => ({ chave, nome, tipo, tamanho })), null, 1)));
+        zip.juntar("LEIA-ME.txt", te.encode(`Backup do site Lake, feito em ${quando(new Date().toISOString())}.\n\nconteudo.json: todos os textos, projetos e trabalhos publicados.\nmidia/: fotos e vídeos enviados pelo painel (${itens.length} arquivos).\n` +
+          (fora.length ? `\nATENÇÃO: ${fora.length} arquivos ainda ficam no Wix e NÃO estão neste backup.\nO desenvolvedor pode trazê-los em Fotos e vídeos > Copiar mídia do Wix para a Cloudflare.\n` : "") +
+          "\nAs senhas não entram no backup. Para restaurar: painel > Backup > Restaurar (login do desenvolvedor).\n"));
+        const a = h("a", { href: URL.createObjectURL(zip.fechar()), download: `backup-lake-${new Date().toISOString().slice(0, 10)}.zip` });
+        document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        andar(1, `Backup pronto, com ${itens.length} arquivos.` + (fora.length ? ` ${fora.length} arquivos ainda estão no Wix e não entraram.` : ""));
+      } catch (e) { avisar(e.message, "erro"); status.textContent = "O backup não foi concluído."; }
+      baixar.disabled = false;
+    } }, "Baixar backup");
+    alvo.append(
+      h("div", { class: "cab" }, h("div", {}, h("h1", {}, "Backup"), h("p", {}, "Uma cópia de tudo o que está publicado, para guardar no seu computador."))),
+      h("section", { class: "cartao" }, h("h2", {}, "Baixar"), h("p", { class: "dica" }, "Um arquivo .zip com os textos, projetos, trabalhos e todas as fotos e vídeos enviados. Deixe esta tela aberta até terminar."), baixar, prog, status));
+    if (estado.usuario.papel !== "desenvolvedor") return;
+    const arq = h("input", { type: "file", accept: ".zip", class: "sr" }), st2 = h("p", { class: "dica" });
+    arq.addEventListener("change", async () => {
+      const f = arq.files[0]; arq.value = ""; if (!f) return;
+      try {
+        if (alterado()) throw new Error("Publique ou descarte as alterações antes de restaurar.");
+        const z = await lerZip(f), cj = z.pegar("conteudo.json"), mj = z.pegar("midia.json");
+        if (!cj || !mj) throw new Error("Este arquivo não é um backup do site.");
+        const conteudo = JSON.parse(await cj.text()), itens = JSON.parse(await mj.text());
+        if (!(await confirmar("Restaurar este backup?", `O site passa a ter o conteúdo do backup, com ${itens.length} arquivos. A versão de agora continua no Histórico.`, "Restaurar"))) return;
+        for (let i = 0; i < itens.length; i++) {
+          const m = itens[i]; st2.textContent = `Enviando ${i + 1} de ${itens.length}: ${m.nome}`;
+          const b = z.pegar("midia/" + m.chave); if (!b) throw new Error(`Falta "${m.nome}" no backup.`);
+          await api(`backup/midia?chave=${encodeURIComponent(m.chave)}&nome=${encodeURIComponent(m.nome)}`, { method: "PUT", body: b, headers: { "Content-Type": m.tipo } });
+        }
+        await api("backup/conteudo", { method: "POST", body: { conteudo } });
+        const c = await api("conteudo"); estado.publicado = c; estado.rascunho = clone(c); estado.midia = null; atualizarBarra();
+        st2.textContent = "Backup restaurado."; avisar("Backup restaurado.", "ok", { href: SITE, texto: "Ver o site ↗" });
+      } catch (e) { st2.textContent = "Nada foi trocado no conteúdo do site."; avisar(e.message, "erro"); }
+    });
+    alvo.append(h("section", { class: "cartao" }, h("h2", {}, "Só para o desenvolvedor: restaurar"),
+      h("p", { class: "dica" }, "Use para levar o site a outra conta da Cloudflare: instale o projeto lá, entre no painel novo e escolha o .zip."), arq,
+      h("button", { class: "btn", type: "button", onclick: () => arq.click() }, "Escolher backup (.zip)"), st2));
   }
 
   // ---------- histórico ----------
