@@ -1,0 +1,26 @@
+/* Botão flutuante "atualizações" e a lista de ajustes (só para a aprovação da v4) */
+.atu-botao { position: fixed; z-index: 60; left: 20px; bottom: max(20px, env(safe-area-inset-bottom)); height: 44px; padding: 0 18px;
+  border: 0; border-radius: 22px; background: #2f4b4f; color: #fff; font: 700 15px/1 Quicksand, sans-serif; letter-spacing: .4px;
+  box-shadow: 0 3px 14px rgba(0,0,0,.28); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+.atu-botao:hover { background: #3a5c61; }
+.atu-botao.is-arrastando { cursor: grabbing; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.atu-botao:focus-visible, .atu a:focus-visible, .atu-fechar:focus-visible { outline: 2px solid #7e9d98; outline-offset: 3px; }
+html.has-pop .atu-botao { visibility: hidden; }
+
+.atu { position: fixed; inset: 0 0 0 auto; width: min(440px, 100vw); height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0;
+  border: 0; background: #fff; color: #333; font-family: Quicksand, sans-serif; letter-spacing: 0; box-shadow: -8px 0 40px rgba(0,0,0,.2); }
+.atu[open] { display: flex; flex-direction: column; }
+.atu::backdrop { background: rgba(0,0,0,.35); }
+.atu header { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 16px; border-bottom: 1px solid #e4e4e4; }
+.atu h2 { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 700; }
+.atu header p { margin: 4px 0 0; font-size: 14px; line-height: 1.4; color: #666; }
+.atu-fechar { flex: none; width: 44px; height: 44px; margin: -8px -12px 0 0; border: 0; background: none; color: #333; font-size: 30px; line-height: 1; cursor: pointer; }
+.atu-lista { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 4px 24px calc(28px + env(safe-area-inset-bottom)); outline: none; }
+.atu h3 { margin: 26px 0 4px; font-size: 14px; line-height: 1.4; font-weight: 700; color: #55777c; }
+.atu ul { margin: 0; padding: 0; list-style: none; }
+.atu li { padding: 14px 0; border-bottom: 1px solid #ececec; }
+.atu li:last-child { border-bottom: 0; }
+.atu h4 { margin: 0; font-size: 16px; line-height: 1.35; font-weight: 700; }
+.atu li p { margin: 4px 0 6px; font-size: 15px; line-height: 1.5; color: #555; }
+.atu li a { display: inline-block; padding: 4px 0; font-size: 14px; line-height: 1.4; font-weight: 700; color: #2f6b74; text-decoration: underline; text-underline-offset: 3px; }
+.atu-onda { display: block; height: 34px; margin: 8px 0; background: #6c8e93 url(/assets/img/wave.svg) 0 100% / 100% auto no-repeat; }

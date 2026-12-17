@@ -1,0 +1,90 @@
+/* ================================================================
+   Celular v2 (até 979px) — apresentação fluida, com os mesmos efeitos
+   de fundo do desktop (vídeo de água fixo, parallax nas imagens,
+   vídeos "lavados" atrás do texto). O desktop não é afetado.
+   Para voltar à versão anterior, basta remover este arquivo do <head>.
+   ================================================================ */
+@media (max-width: 979px) {
+
+  /* ---------- Topo ---------- */
+  .hero { height: 100svh; min-height: 560px; }
+  .hero .grid { gap: 22px; padding-bottom: 40px; }
+  .hero__logo { width: 196px; height: 63px; }
+  .hero__tagline { font-size: 30px; line-height: 1.25; max-width: 320px; }
+  .hero__down { left: 50% !important; bottom: 96px; width: 26px !important; height: 26px; margin-left: -13px; animation: m-bob 2.4s ease-in-out infinite; }
+  .hero__down img { width: 100%; height: 100%; object-fit: contain; }
+  @keyframes m-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+  .marquee { top: 18px; }
+
+  /* ---------- Sobre ---------- */
+  .about { padding: 84px 0 76px; }
+  .about .grid { gap: 22px; }
+  .about__lead { font-size: 29px; line-height: 1.25; letter-spacing: 1px; }
+  .about__p4 { font-size: 24px; line-height: 1.35; letter-spacing: .8px; }
+  .about__lake { font-size: 80px; line-height: 1; letter-spacing: -2px; margin-left: -3px; }
+  .about__shop { font-size: 30px; line-height: 1.3; }
+  .about__shop { margin-top: -14px; }
+  .about .link-arrow { margin-top: 6px; }
+
+  /* vídeos como fundo, igual ao desktop: soltos atrás do texto, lavados pelo véu
+     e com parallax (o main/mobile.js move cada um em velocidade diferente) */
+  .about { overflow: hidden; overflow: clip; }
+  .about .grid { position: static; }
+  .about .grid > p, .about .grid > h2, .about .grid > a { position: relative; z-index: 2; }
+  .about .vid { display: block; position: absolute !important; z-index: 0; padding: 0; width: 74% !important; height: auto !important; margin: 0 !important;
+    transform: translate3d(0, var(--my, 0px), 0) !important; will-change: transform; }
+  .about .vid__in { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .about .vid:nth-child(1) .veil { opacity: .84 !important; }
+  .about .vid:nth-child(2) .veil, .about .vid:nth-child(4) .veil, .about .vid:nth-child(5) .veil { opacity: .74 !important; }
+  .about .vid:nth-child(3) .veil { opacity: .64 !important; }
+  .about .vid:nth-child(1) { top: 5% !important; right: -22% !important; left: auto !important; }
+  .about .vid:nth-child(5) { top: 23% !important; left: -24% !important; }
+  .about .vid:nth-child(3) { top: 44% !important; right: -20% !important; left: auto !important; }
+  .about .vid:nth-child(4) { top: 64% !important; left: -22% !important; }
+  .about .vid:nth-child(2) { top: 83% !important; right: -18% !important; left: auto !important; }
+
+  /* ---------- Projetos ---------- */
+  .project, .project--short { height: 88svh; min-height: 560px; }
+  .project__bg { overflow: hidden; }
+  .project__bg img, .project__bg video { transform: scale(1.2); will-change: transform; }
+  .project__bg::after { background: linear-gradient(to bottom, rgba(0,0,0,.28) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,.08) 50%, rgba(0,0,0,.6) 100%); }
+  .project__col { justify-content: flex-end; padding: 56px 24px 100px; gap: 14px; }
+  .project__tag { margin-bottom: 4px; }
+  .project__title { font-size: 30px; line-height: 1.15; letter-spacing: 1px; text-shadow: 0 2px 18px rgba(0,0,0,.25); }
+  .project__desc { font-size: 16px; line-height: 1.6; letter-spacing: .6px; max-width: 34ch; text-shadow: 0 1px 12px rgba(0,0,0,.3); }
+  .project__more { margin-top: 6px; }
+  /* enquadramento no celular: mostra o assunto da foto (que fica à direita nestas imagens) */
+  #prenuncio .project__bg img { object-position: 80% 50%; }
+  #passatempo .project__bg img { object-position: 64% 50%; }
+  #content .project__bg img { object-position: 70% 50%; }
+
+  /* ---------- Contato: os dois vídeos lavados ficam atrás do texto, como no desktop ---------- */
+  .contact { padding: 168px 0 176px; overflow: hidden; }
+  .contact .grid { position: static; gap: 34px; }
+  .contact .vid { display: block; position: absolute !important; z-index: 0; padding: 0; width: 58% !important; height: auto; }
+  .contact .vid:nth-child(1) { left: auto !important; right: -10% !important; top: 36px !important; }
+  .contact .vid:nth-child(2) { left: -12% !important; top: auto !important; bottom: 40px; }
+  .contact .veil { opacity: .8 !important; }
+  .contact .vid__in { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .contact .vid__in video { transform: scale(1.18); will-change: transform; }
+  .contact__lead, .contact__info { position: relative; z-index: 2; }
+  .contact__lead { font-size: 31px; line-height: 1.3; }
+
+  /* ---------- Botão do Portfolio: pílula no centro ---------- */
+  .btn-portfolio { --btn-raio: 40px; left: 50%; right: auto; bottom: 22px; width: 176px; height: 42px; margin-left: -88px; border-radius: 40px; background: rgba(40, 46, 47, .42); font-size: 15px; letter-spacing: .4px; }
+
+  /* ---------- Página Portfolio ---------- */
+  .phero { height: 300px; }
+  .phero__flower { height: 300px; }
+  .phero__logo { width: 176px; height: 60px; }
+  .work { padding: 52px 0 40px; }
+  .work .grid { gap: 0; }
+  /* título por cima do vídeo, como no desktop */
+  .work__title, .work__sub { position: relative !important; z-index: 2; font-size: 19px; line-height: 30px; letter-spacing: 1.8px; }
+  .work__sub { margin-bottom: 0; }
+  .work__media { width: calc(100% + 48px) !important; margin: -14px -24px 0; aspect-ratio: 16 / 9; z-index: 1; }
+  .work__tags { position: relative !important; z-index: 2; align-self: flex-end; justify-content: flex-end; margin-top: -16px; gap: 6px; }
+  .work__tag { font-size: 14px; line-height: 26px; letter-spacing: 1.4px; }
+  .work__tag span { background: var(--white); padding: 2px 8px; }
+  .pback { height: 150px; }
+}
