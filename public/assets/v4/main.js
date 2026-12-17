@@ -251,8 +251,9 @@
   document.addEventListener("keydown", function (e) {
     if (!modoTelas() || aberto() || e.altKey || e.ctrlKey || e.metaKey) return;
     var alvo = e.target;
-    if (alvo && (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON|VIDEO)$/.test(alvo.tagName))) return;
+    if (alvo && (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT|VIDEO)$/.test(alvo.tagName))) return;
     var k = e.key, d = 0;
+    if (k === " " && alvo && /^(BUTTON|A)$/.test(alvo.tagName)) return;   // espaço aciona o próprio botão
     if (k === "ArrowDown" || k === "PageDown" || (k === " " && !e.shiftKey)) d = 1;
     else if (k === "ArrowUp" || k === "PageUp" || (k === " " && e.shiftKey)) d = -1;
     else if (k === "Home") { e.preventDefault(); irPara(0); return; }
@@ -287,6 +288,14 @@
     for (var i = 0; i < telas.length; i++) if (telas[i].el === el || el.contains(telas[i].el) || telas[i].el.contains(el)) return i;
     return -1;
   }
+  // leva até a tela onde está um elemento (usado pelo "Ver ajuste" da lista de atualizações)
+  window.lakeIr = function (el) {
+    var i = el.closest(".strip") ? telas.length - 1 : el.closest(".phero") ? 0 : indiceDe(el);
+    if (i < 0) { var sec = el.closest("section"); i = sec ? indiceDe(sec) : -1; }
+    if (i < 0) return;
+    if (paginado()) irPara(i, 1.1);
+    else window.scrollTo({ top: paradas()[i], behavior: reduce ? "auto" : "smooth" });
+  };
   document.querySelectorAll('a[href^="#"]').forEach(function (a) {
     a.addEventListener("click", function (e) {
       var alvo = document.querySelector(a.getAttribute("href"));

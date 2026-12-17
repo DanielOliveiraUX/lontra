@@ -17,7 +17,7 @@
      deslocamento, e as faixas recebem a cor da tela que está aparecendo (main.js). */
   (function(){var ua=navigator.userAgent,ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   if(ios&&/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Instagram|FBAN|FBAV|Line\//.test(ua)){document.querySelector('meta[name=viewport]').setAttribute("content","width=device-width, initial-scale=1");document.documentElement.classList.add("ios-app");}})();
-  if (matchMedia("(hover: none) and (pointer: coarse)").matches) document.documentElement.classList.add("toque");</script>
+  if (matchMedia("(hover: none) and (pointer: coarse)").matches || /[?&]previa=1/.test(location.search)) document.documentElement.classList.add("toque");</script>
 <!--@HEAD-->
 </head>
 <body class="page-portfolio">
