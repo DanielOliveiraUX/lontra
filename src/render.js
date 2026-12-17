@@ -9,7 +9,7 @@ import homeV4 from "./templates/home-v4.html";
 import portfolioV4 from "./templates/portfolio-v4.html";
 import { htmlAtualizacoes } from "./atualizacoes.js";
 
-export const VERSAO_ASSETS = "49";
+export const VERSAO_ASSETS = "50";
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const VIDEO = /\.(mp4|webm|mov|m4v)(\?|$)/i;

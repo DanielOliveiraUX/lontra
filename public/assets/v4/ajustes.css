@@ -360,8 +360,9 @@ html.toque { scroll-snap-type: none; }
 @media (min-width: 980px) {
   /* texto mais perto do topo (55px, como no print do Wix) e sempre dentro da janela, mesmo estreita */
   .project__col, .project--short .project__col { top: -23px; left: max(-178.5px, calc(459px - (50vw - 40px) / var(--fit, 1))); }
-  /* Passatempo: o arquivo do vídeo tem tarjas pretas em cima e embaixo; a ampliação deixa as duas fora do quadro */
-  #passatempo .project__bg video { transform: scale(1.12); }
+  /* Passatempo: o arquivo da imagem tem tarjas pretas em cima e embaixo; a ampliação deixa as duas fora do quadro */
+  #passatempo .project__bg { overflow: hidden; }
+  #passatempo .project__bg img, #passatempo .project__bg video { transform: scale(1.12); }
   .page-portfolio .phero__logo { left: max(-135.5px, calc(522px - 50vw)); }
   /* menu do Portfolio só com as bolinhas quando falta espaço; o nome aparece ao passar o mouse */
   html.menu-curto .pnav a { position: relative; }
