@@ -744,31 +744,7 @@
       h("div", { class: "cab" }, h("div", {}, h("h1", {}, "Fotos e vídeos"), h("p", {}, "Tudo o que já foi enviado. Envie aqui ou direto do campo de foto/vídeo de cada projeto."))),
       zonaEnvio("image/*,video/mp4,video/webm,video/quicktime", (urls) => { if (urls.length) avisar(`${urls.length} ${urls.length === 1 ? "arquivo enviado" : "arquivos enviados"}.`, "ok"); montar(true); }),
       lista);
-    if (estado.usuario.papel === "desenvolvedor") alvo.append(painelMigracao());
     montar();
-  }
-  function painelMigracao() {
-    const status = h("p", { class: "dica" });
-    const botao = h("button", { class: "btn btn--pri", type: "button", onclick: async () => {
-      if (alterado()) { avisar("Publique ou descarte as alterações antes de migrar.", "erro"); return; }
-      botao.disabled = true;
-      let total = 0; const pular = [];
-      try {
-        for (let rodada = 0; rodada < 200; rodada++) {
-          const r = await api("migrar-wix", { method: "POST", body: { pular } });
-          total += r.copiados;
-          r.falhas.forEach((f) => pular.push(f.url));
-          status.textContent = `${total} arquivos copiados, faltam ${r.faltam - r.falhas.length}.` + (pular.length ? ` Não deu para copiar: ${pular.length} (veja o console).` : "");
-          if (r.faltam - r.falhas.length <= 0) break;
-        }
-        if (pular.length) console.warn("Não copiados:", pular);
-        const c = await api("conteudo"); estado.publicado = c; estado.rascunho = clone(c); estado.midia = null;
-        avisar("Migração concluída.", "ok");
-      } catch (e) { avisar(e.message, "erro"); }
-      botao.disabled = false;
-    } }, "Copiar mídia do Wix para a Cloudflare");
-    return h("section", { class: "cartao", style: { marginTop: "24px" } }, h("h2", {}, "Só para o desenvolvedor: mídia do Wix"),
-      h("p", { class: "dica" }, "Copia as fotos e vídeos que ainda vêm do Wix para o armazenamento do site e troca os endereços. Pode rodar mais de uma vez."), botao, status);
   }
 
   // ---------- logo, hashtags e Google ----------
@@ -838,7 +814,7 @@
         zip.juntar("conteudo.json", te.encode(JSON.stringify(conteudo, null, 1)));
         zip.juntar("midia.json", te.encode(JSON.stringify(itens.map(({ chave, nome, tipo, tamanho }) => ({ chave, nome, tipo, tamanho })), null, 1)));
         zip.juntar("LEIA-ME.txt", te.encode(`Backup do site Lake, feito em ${quando(new Date().toISOString())}.\n\nconteudo.json: todos os textos, projetos e trabalhos publicados.\nmidia/: fotos e vídeos enviados pelo painel (${itens.length} arquivos).\n` +
-          (fora.length ? `\nATENÇÃO: ${fora.length} arquivos ainda ficam no Wix e NÃO estão neste backup.\nO desenvolvedor pode trazê-los em Fotos e vídeos > Copiar mídia do Wix para a Cloudflare.\n` : "") +
+          (fora.length ? `\nATENÇÃO: ${fora.length} arquivos ainda ficam no Wix e NÃO estão neste backup.\nO site copia esses arquivos sozinho. Espere terminar e baixe o backup de novo.\n` : "") +
           "\nAs senhas não entram no backup. Para restaurar: painel > Backup > Restaurar (login do desenvolvedor).\n"));
         const a = h("a", { href: URL.createObjectURL(zip.fechar()), download: `backup-lake-${new Date().toISOString().slice(0, 10)}.zip` });
         document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);

@@ -2,6 +2,7 @@
 // Páginas montadas na hora a partir do conteúdo (D1); fotos e vídeos no KV; login e senha próprios.
 import { renderHome, renderPortfolio, VERSAO_ASSETS } from "./render.js";
 import { lerConteudo, validar, validarBackup, completar, aplicarCampo, gravar, slug } from "./conteudo.js";
+import { copiarDoWix, mapaDoWix, situacao, trocarUrls } from "./independencia.js";
 import { hashSenha, iguais, criarSessao, apagarSessao, lerSessao, limparHtml, limparTexto } from "./seguranca.js";
 
 const json = (dados, status = 200, extra = {}) =>
@@ -124,7 +125,10 @@ async function guardarMidia(env, chave, corpo, info) {
     }
   }
   await gravar();
-  if (!total) throw new Error("Arquivo vazio.");
+  if (!total || (info.esperado && info.esperado !== total)) {
+    for (let i = 0; i < parte; i++) await env.MIDIA_KV.delete(`p:${chave}:${i}`);
+    throw new Error(total ? "O arquivo chegou incompleto." : "Arquivo vazio.");
+  }
   await env.DB.prepare("INSERT OR REPLACE INTO midia (chave, nome, tipo, tamanho, partes, autor, origem, enviado) VALUES (?,?,?,?,?,?,?,?)")
     .bind(chave, info.nome, info.tipo, total, parte, info.autor, info.origem || "", new Date().toISOString()).run();
   return total;
@@ -169,19 +173,10 @@ async function servirMidia(req, env, chave) {
 }
 
 // ---------------- migração do Wix ----------------
-const WIX = /^https:\/\/(static|video)\.wixstatic\.com\//;
-function urlsDoWix(c) {
-  const s = new Set();
-  JSON.stringify(c, (k, v) => { if (typeof v === "string" && WIX.test(v)) s.add(v); return v; });
-  return [...s];
-}
 async function chaveDe(url, tipo) {
   const d = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(url));
   const h = [...new Uint8Array(d)].slice(0, 10).map((b) => b.toString(16).padStart(2, "0")).join("");
   return `wix/${h}.${EXT[tipo] || (url.includes("video.wixstatic") ? "mp4" : "jpg")}`;
-}
-function trocarUrls(c, mapa) {
-  return JSON.parse(JSON.stringify(c), (k, v) => (typeof v === "string" && mapa[v] ? mapa[v] : v));
 }
 
 // ---------------- páginas ----------------
@@ -217,7 +212,7 @@ async function api(req, env, url) {
   if (rota === "status") {
     const st = { banco: !!env.DB, midia: !!env.MIDIA_KV, senha_desenvolvedor: !!env.SENHA_DESENVOLVEDOR };
     if (env.DB) {
-      try { await garantirBanco(env); const r = await env.DB.prepare("SELECT COUNT(*) n FROM usuario").first(); st.tabelas = "ok"; st.usuarios = r.n; }
+      try { await garantirBanco(env); const r = await env.DB.prepare("SELECT COUNT(*) n FROM usuario").first(); st.tabelas = "ok"; st.usuarios = r.n; st.wix = await situacao(env, await lerConteudo(env)); }
       catch (e) { st.tabelas = "erro: " + e.message; }
     }
     return json(st);
@@ -298,7 +293,7 @@ async function api(req, env, url) {
     const v = await env.DB.prepare("SELECT json, criado_em FROM versao WHERE id = ?").bind(Number(mr[1])).first();
     if (!v) return erro("Versão não encontrada.", 404);
     const quando = new Date(v.criado_em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
-    const id = await gravar(env, JSON.parse(v.json), u.nome, `Restaurada a versão de ${quando}`);
+    const id = await gravar(env, trocarUrls(JSON.parse(v.json), await mapaDoWix(env)), u.nome, `Restaurada a versão de ${quando}`);
     return json({ ok: true, versao: id });
   }
 
@@ -376,37 +371,18 @@ async function api(req, env, url) {
   if (rota === "backup/conteudo" && m === "POST" && dev) {
     const { conteudo } = await req.json().catch(() => ({}));
     if (!conteudo?.textos || !Array.isArray(conteudo.projetos) || !Array.isArray(conteudo.trabalhos)) return erro("Este arquivo não é um backup do site.");
-    const id = await gravar(env, validarBackup(conteudo, await lerConteudo(env)), u.nome, "Restaurado de um backup");
+    const id = await gravar(env, trocarUrls(validarBackup(conteudo, await lerConteudo(env)), await mapaDoWix(env)), u.nome, "Restaurado de um backup");
     return json({ ok: true, versao: id });
   }
-  if (rota === "migrar-wix" && m === "POST" && dev) {
-    if (!env.MIDIA_KV) return erro("O armazenamento de mídia ainda não foi ligado.", 500);
-    const c = await lerConteudo(env);
-    const { pular = [] } = await req.json().catch(() => ({}));
-    const todas = urlsDoWix(c).filter((x) => !pular.includes(x));
-    const lote = todas.slice(0, 2), mapa = {}, falhas = [];
-    for (const origem of lote) {
-      try {
-        const r = await fetch(origem, { headers: { Accept: "image/jpeg,image/png,image/gif,video/mp4,*/*;q=0.5" } });
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        const tipo = (r.headers.get("Content-Type") || "").split(";")[0] || "application/octet-stream";
-        const chave = await chaveDe(origem, tipo);
-        await guardarMidia(env, chave, r.body, { nome: decodeURIComponent(origem.split("/").pop()).slice(0, 120), tipo, autor: u.login, origem: origem.slice(0, 900) });
-        mapa[origem] = `/media/${chave}`;
-      } catch (e) { falhas.push({ url: origem, erro: e.message }); }
-    }
-    if (Object.keys(mapa).length) {
-      const novo = trocarUrls({ ...c, _versao: undefined }, mapa);
-      delete novo._versao;
-      await gravar(env, novo, u.nome, `Mídia copiada do Wix (${Object.keys(mapa).length} arquivos)`);
-    }
-    return json({ copiados: Object.keys(mapa).length, faltam: todas.length - Object.keys(mapa).length, falhas });
-  }
-
   return erro("Rota não encontrada.", 404);
 }
 
 export default {
+  // de tempos em tempos, confere se o conteúdo ainda busca algum arquivo no Wix e traz para cá
+  async scheduled(evento, env) {
+    await garantirBanco(env);
+    await copiarDoWix(env, { lerConteudo, gravar, guardarMidia, chaveDe });
+  },
   async fetch(req, env) {
     const url = new URL(req.url);
     const p = url.pathname;
